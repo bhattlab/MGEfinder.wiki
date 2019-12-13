@@ -2,6 +2,7 @@
 
 # How it works
 The *MGEfinder* workflow is described by the schematic below:
+[[https://github.com/bhattlab/MGEfinder/docs/img/workflow.png]]
 ![alt text](img/workflow.png)
 
 All that is required is a reference genome and short-read (less than 300 bp) sequencing data of the organism under study.
