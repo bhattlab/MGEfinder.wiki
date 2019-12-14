@@ -1,4 +1,4 @@
-[Back to main page](../README.md)  
+[Back to main page](https://github.com/bhattlab/MGEfinder/wiki)  
 
 # How it works
 The *MGEfinder* workflow is described by the schematic below:
@@ -41,4 +41,4 @@ include repetitive elements and cannot be assembled within the expected sequence
 
 For more detailed information on how *MGEfinder* works, see the [tutorial](tutorial.md) and the [manual](manual.md).
 
-[NEXT: Install or update software](install.md)
+[NEXT: Install or update software](https://github.com/bhattlab/MGEfinder/wiki/Installation)
