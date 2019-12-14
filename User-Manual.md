@@ -1,4 +1,4 @@
-[Back to main page](../README.md)  
+[Back to main page](https://github.com/bhattlab/MGEfinder/wiki)  
 
 # Needs to be updated
  
@@ -564,4 +564,4 @@ it splits each pair into its individual insertion sites). It includes columns ab
 `deletion_count`, `upstream_deletion_count`, `downstream_deletion_count`, and `total_count`. See the
 section "`find`: Output file format" for more details on what each of these columns means.
 
-[Back to main page](../README.md)
+[Back to main page](https://github.com/bhattlab/MGEfinder/wiki)
