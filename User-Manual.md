@@ -15,7 +15,7 @@ We now describe each of the primary *mgefinder* commands. These commands are at 
 and should not be ignored when doing a complete analysis.
 
 ### `find`
-![alt text](img/find.png)
+![find image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/find.png)
 
 This command finds insertion sites and reconstructs the flanks of inserted sequence.
 
@@ -219,7 +219,7 @@ these may actually represent genomic inversions, not insertions. To infer the id
 inference approaches are implemented and described in the following sections.
 
 ### `inferseq-reference`
-![alt text](img/inferseqreference.png)
+![inferseq reference image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/inferseqreference.png)
 
 This command infers the identity of insertions by aligning the flanks of candidate pairs to a reference genome.
 
@@ -286,7 +286,7 @@ also filter alignments that are clipped to on their outer edge. It will then ite
 pair flanks with each other. This approach will actually take the minimum non-overlapping alignment pairs, and ignore
 all other combinations of alignments, as described in the schematic below:
 
-![alt text](img/minimum_nonoverlapping_windows.png)
+![min_overlap image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/minimum_nonoverlapping_windows.png)
 
 Next, candidate pairs will be filtered according to the `max_internal_softclip_prop` parameter, and the 
 inferred sequence size filters (`max_inferseq_size` and `min_inferseq_size`). Finally using the sum of the alignment
@@ -318,7 +318,7 @@ It should also be noted that the reference genome used here does not necessarily
 the sequencing reads were aligned to.
 
 ### `inferseq-assembly`
-![alt text](img/inferseqassembly.png)
+![inferseq assembly image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/inferseqassembly.png)
 
 This command infers the identity of insertions by aligning the flanks of candidate pairs to a sequence assembly of the
 isolate of interest. We recommend using [SPAdes](http://cab.spbu.ru/software/spades/)  to assemble the genome of the 
@@ -435,7 +435,7 @@ insertions, and this step can be used to filter out these small insertions so th
 analyses.
 
 ### `inferseq-database`
-![alt text](img/inferseqdatabase.png)
+![inferseq database image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/inferseqdatabase.png)
 
 This command infers the identity of insertions by aligning the flanks of candidate pairs to a database of query
 sequences. Ideally, this database is filtered to remove redundant sequences, which may dramatically reduce the amount
