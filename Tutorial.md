@@ -1,4 +1,4 @@
-[Back to main page](../README.md)  
+[Back to main page](https://github.com/bhattlab/MGEfinder/wiki)  
 
 # Tutorial
 
@@ -221,4 +221,4 @@ if you are analyzing resequencing data.
 
 Good luck, and if you have any questions please submit an issue [here](https://github.com/bhattlab/MGEfinder/issues).
 
-[NEXT: Detailed User Manual](manual.md)
+[NEXT: Detailed User Manual](https://github.com/bhattlab/MGEfinder/wiki/User-Manual)
