@@ -1,5 +1,3 @@
-[Back to main page](https://github.com/bhattlab/MGEfinder/wiki)  
-
 This user manual is designed as a reference for users who have questions about *mgefinder*. It includes details about
 how to execute important commands, the parameters available, brief descriptions of how the command works, and 
 descriptions of the output files.
