@@ -48,7 +48,7 @@ You are now in the docker environment. You can run mgefinder immediately with th
 
          mgefinder --help
 
-To run mgefinder on a your files, you'll need to copy them to the docker image or mount them.
+To run mgefinder on your input files, you'll need to copy them to the docker image or mount them.
 
 [NEXT: Step-by-step tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tutorial)
 
