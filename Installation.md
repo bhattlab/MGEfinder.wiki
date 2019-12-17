@@ -34,9 +34,7 @@ Try going through the [tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tuto
 Singularity containers are like docker containers but they work better in high-performance computing (HPC) environments. A singularity container running *MGEfinder* can be downloaded directly and run as follows:
 
 ### 1) Install singularity
-You don't need root privileges to download and run a singularity container. You can install singularity using conda with the command:
-        
-         conda install -c conda-forge singularity
+Singularity requires root privileges to run properly. If you are using an HPC cluster, ask your admin to install it. If you have root privileges yourself, you can download the latest release of singularity [here](https://github.com/sylabs/singularity/releases).
 
 ### 2) Download *MGEfinder* singularity container
 You can download the container from Singularity-Hub using the following command:
