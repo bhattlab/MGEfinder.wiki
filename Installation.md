@@ -41,7 +41,7 @@ You don't need root privileges to download and run a singularity container. You 
 ### 2) Download *MGEfinder* singularity container
 You can download the container from Singularity-Hub using the following command:
 
-         singularity pull --name mgefinder.simg shub://durrantmm/MGEfinder-singularity
+         singularity pull --name mgefinder.simg shub://bhattlab/MGEfinder-singularity
 
 ### 3) Run *MGEfinder*
 You can then easily run MGEfinder with a command such as:
