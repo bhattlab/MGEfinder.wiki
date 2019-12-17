@@ -36,6 +36,6 @@ such as:
 include repetitive elements and cannot be assembled within the expected sequence context.
 3. Assembly errors can be mistaken as insertions, so carefully inspect results before making broad conclusions.
 
-For more detailed information on how *MGEfinder* works, see the [tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tutorial) and the [manual](https://github.com/bhattlab/MGEfinder/wiki/User-manual).
+For more detailed information on how *MGEfinder* works, see the [tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tutorial) and the [manual](https://github.com/bhattlab/MGEfinder/wiki/User-Manual).
 
 [NEXT: Install or update software](https://github.com/bhattlab/MGEfinder/wiki/Installation)
