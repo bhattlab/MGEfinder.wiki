@@ -1,10 +1,7 @@
-This user manual is designed as a reference for users who have questions about *mgefinder*. It includes details about
-how to execute important commands, the parameters available, brief descriptions of how the command works, and 
-descriptions of the output files.
+This user manual is designed as a reference for users who have questions about *mgefinder*. It includes details about how to execute important commands, the parameters available, brief descriptions of how the command works, and descriptions of the output files.
 
 ## Primary *mgefinder* commands
-We now describe each of the primary *mgefinder* commands. These commands are at the center of the *mgefinder* workflow,
-and should not be ignored when doing a complete analysis.
+We now describe each of the primary *mgefinder* commands. These commands are at the center of the *mgefinder* workflow, and should not be ignored when doing a complete analysis.
 
 ### `find`
 ![find image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/find.png)
@@ -19,7 +16,6 @@ You can run the command as
 
     mgefinder find BAMFILE
     
-
 Additional parameters include:
 
     --min_softclip_length, -minlen
