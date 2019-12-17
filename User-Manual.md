@@ -1,11 +1,5 @@
 [Back to main page](https://github.com/bhattlab/MGEfinder/wiki)  
 
-# Needs to be updated
- 
-This user manual is currently no longer relevant to the current version of *MGEfinder* and is in the process of
-being updated. However, the *Installation* instructions and *Tutorial* are up-to-date.
-
-# User Manual 
 This user manual is designed as a reference for users who have questions about *mgefinder*. It includes details about
 how to execute important commands, the parameters available, brief descriptions of how the command works, and 
 descriptions of the output files.
