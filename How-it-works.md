@@ -22,7 +22,6 @@ entire insertion (see `inferseq-overlap` command)
 It does NOT perform the following steps:
 * Alignment of isolate to sample (We recommend [BWA MEM](http://bio-bwa.sourceforge.net/) for this step.)
 * Assembly of short-read sequencing reads (We recommend [SPAdes](http://cab.spbu.ru/software/spades/) for this step.)
-* (We recommend [CD-HIT-EST](http://weizhongli-lab.org/cd-hit/)).
 
 
 ## Limitations
