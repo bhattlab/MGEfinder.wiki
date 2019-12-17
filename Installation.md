@@ -4,33 +4,34 @@
 *MGEfinder* is has only been tested on linux-64 systems. I have provided several methods of installation below.
 
 ## PREFERRED METHOD - Installing *MGEfinder* from conda environment file
-This method of installation is currently the simplest and most dependable.
+This method of installation is currently the simplest, fastest, and most reliable.
 
+### 1) Install Miniconda
+
+Execute the following commands, and make sure to answer yes to all questions asked by the miniconda installer:
         
+         wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+         bash Miniconda3-latest-Linux-x86_64.sh
+         rm Miniconda3-latest-Linux-x86_64.sh
+         source ~/.bashrc
 
-`sudo apt-get install python3-pip`
-## Install conda environment
-First, install [miniconda3](https://conda.io/en/master/miniconda.html). This is an environment management system that 
-should keep everything organized.
+### 2) Download and install MGEfinder
+Execute the following commands to install *MGEfinder* on your machine:
 
-Once installed, we recommend installing *MGEfinder* as follows:
+         git clone https://github.com/bhattlab/MGEfinder.git
+         cd MGEfinder/
+         bash install.sh
 
-1) Activate your conda environment or create a new conda environment:
-    
-        conda create -n mgefinder
-        source activate mgefinder
-    
-    This environment activation step must be repeated whenever using *MGEfinder*.
+### 3) Activate conda environment and install
+First you'll want to activate the *mgefinder* conda environment. You'll need to repeat this step whenever use mgefinder.
+     
+         conda activate mgefinder
 
-2) Now install *mgefinder* with the command
+Now you should be able to use *mgefinder*. Test it by executing
 
-        conda install -c bioconda -c conda-forge -c anaconda -c mdurrant mgefinder 
-    
-Once complete, you can check to see if *mgefinder* installed properly by typing
+         mgefinder --help
 
-    mgefinder
-   
-This can then be called from anywhere on the file system while in the `mgefinder` conda environment.
+Try going through the tutorial for to learn how to use *mgefinder*
 
 [NEXT: Step-by-step tutorial](tutorial.md)
 
