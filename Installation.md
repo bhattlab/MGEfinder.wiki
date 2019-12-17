@@ -1,7 +1,7 @@
-[Back to main page](../README.md)  
+[Back to main page](https://github.com/bhattlab/MGEfinder/wiki)  
 
 # Installing *mgefinder*
-*MGEfinder* is has only been tested on linux-64 systems. I have provided several methods of installation below.
+*MGEfinder* has only been tested on linux-64 systems and MacOSX. I have provided several methods of installation below.
 
 ## PREFERRED METHOD - Installing *MGEfinder* from conda environment file
 This method of installation is currently the simplest, fastest, and most reliable.
@@ -33,7 +33,7 @@ Now you should be able to use *mgefinder*. Test it by executing
 
 Try going through the tutorial for to learn how to use *mgefinder*
 
-[NEXT: Step-by-step tutorial](tutorial.md)
+[NEXT: Step-by-step tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tutorial)
 
 
 
