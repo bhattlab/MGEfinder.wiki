@@ -4,7 +4,7 @@ This user manual is designed as a reference for users who have questions about *
 We now describe each of the primary *mgefinder* commands. These commands are at the center of the *mgefinder* workflow, and should not be ignored when doing a complete analysis.
 
 ### `find`
-![find image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/find.png)
+![find image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/findflanks.png)
 
 This command finds insertion sites and reconstructs the flanks of inserted sequence.
 
