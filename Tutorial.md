@@ -125,7 +125,7 @@ This will begin running a snakemake workflow that will execute all steps in the 
 contents of the working directory.
 
 We tested this workflow on a Google Cloud Virtual machine with 4 vCPUs and 26 GB memory. By default, `mgefinder
-workflow` uses one core. This default setting takes 7 min 37 seconds to analyze these 10 isolates. The number of
+workflow` uses one core, which takes 7 min 37 seconds to analyze these 10 isolates. The number of
 cores can be increased:
 
     mgefinder workflow --cores 4 test_workdir/
@@ -145,8 +145,7 @@ The `01.mgefinder` directory contains intermediate *MGEfinder* files that may be
 more advanced knowledge of how the tool works. This includes the output of the `find`, `pair`, and `inferseq`
 commands.
 
-The `02.database` directory contains a dynamically-constructed database of identified elements that were 
-identified when running *MGEfinder*. These are necessary for the `inferseq-database` commands. This file
+The `02.database` directory contains a dynamically-constructed database of identified elements that were identified when running *MGEfinder*. These are necessary for the `inferseq-database` commands. This file
 may be of value to the user, depending on the use case.
 
 Most of the files of value can be found in the `03.results` directory. In the case of this test dataset,
@@ -193,8 +192,7 @@ sequence for each element cluster.
 
 ## Next steps
 This tutorial produced a list of candidate integrative mobile genetic elements for these ten E. faecium isolates,
-and genotyped insertions with respect to an E. faecium reference genome. The next steps taken will depend largely on 
-the type of analysis that you want to perform. If you want to search these candidate insertions for antibiotic 
+and genotyped insertions with respect to an E. faecium reference genome. The next steps taken will depend largely on the type of analysis that you want to perform. If you want to search these candidate insertions for antibiotic 
 resistance genes, you can upload the `04.makefasta.efae_GCF_900639545.all_seqs.fna` FASTA file to 
 to [ResFinder](https://cge.cbs.dtu.dk/services/ResFinder/). If you wish to identify transposases, we recommend
 the HMMs provided by [ISEScan](https://www.ncbi.nlm.nih.gov/pubmed/29077810). If you wish to identify prophage
@@ -203,17 +201,14 @@ elements, you can upload the `04.makefasta.efae_GCF_900639545.repr_seqs.fna` fil
 Please refer to the [manuscript](https://doi.org/10.1101/527788) for more ideas on how you can analyze your data.
 
 ## Other considerations
-We hope we have made the limitations of this approach clear, and we urge you to carefully consider these limitations 
-when analyzing your own data.
+We hope we have made the limitations of this approach clear, and we urge you to carefully consider these limitations when analyzing your own data.
 
 Some additional details to keep in mind:
-* *MGEfinder* is not designed to identify very small indels. By default it identifies insertions as small as 70 base
-pairs, and under certain conditions it can reliably identify insertions as short as 30 base pairs. By default, the upper
+* *MGEfinder* is not designed to identify very small indels. By default it identifies insertions as small as 70 base pairs, and under certain conditions it can reliably identify insertions as short as 30 base pairs. By default, the upper
 limit on the insertion size is 200 kbp.
 * It is possible that some identified elements are in fact assembly errors, and we urge you to consider this when making
 conclusions about specific insertions.
-* This workflow is not configured to handle resequencing experiments by default, please consider refer to the manual
-if you are analyzing resequencing data.
+* This workflow is not configured to handle resequencing experiments by default, please refer to the manual if you are analyzing resequencing data.
 
 Good luck, and if you have any questions please submit an issue [here](https://github.com/bhattlab/MGEfinder/issues).
 
