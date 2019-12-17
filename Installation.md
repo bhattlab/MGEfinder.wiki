@@ -1,6 +1,3 @@
-[Back to main page](https://github.com/bhattlab/MGEfinder/wiki)  
-
-# Installing *mgefinder*
 *MGEfinder* has only been tested on linux-64 systems and MacOSX. I have provided several methods of installation below.
 
 ## PREFERRED METHOD - Installing *MGEfinder* from conda environment file
@@ -32,6 +29,26 @@ Now you should be able to use `mgefinder`. Test it by executing
          mgefinder --help
 
 Try going through the [tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tutorial) for to learn how to use *mgefinder*
+
+## Installing *MGEfinder* using Docker
+This method should work well for those who know how to use docker. Don't bother with it unless you already know how to use docker images, or if you are willing to learn how to use them.
+
+### 1) Pull the Docker image
+
+Assuming you have docker installed, you can pull the image with:
+
+         docker pull mgdurrant/mgefinder
+
+### 2) Run the docker image
+You can enter into the docker image environment in interactive mode with the following command:
+
+         docker run -it mgdurrant/mgefinder
+
+You are now in the docker environment. You can run mgefinder immediately with the command
+
+         mgefinder --help
+
+To run mgefinder on a your files, you'll need to copy them to the docker image or mount them.
 
 [NEXT: Step-by-step tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tutorial)
 
