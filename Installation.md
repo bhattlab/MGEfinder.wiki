@@ -1,6 +1,6 @@
-*MGEfinder* has only been tested on linux-64 and MacOSX systems. We currently only support one method of installation, described below. If you run into trouble, do not hesitate to report an [issue](https://github.com/bhattlab/MGEfinder/issues).
+*MGEfinder* has only been tested on linux-64 and MacOSX systems. We currently support two methods of installation, described below. If you run into trouble, do not hesitate to report an [issue](https://github.com/bhattlab/MGEfinder/issues).
 
-## Installing *MGEfinder* from conda environment file
+## Installation Method 1: Installing *MGEfinder* from conda environment file
 This method of installation is currently the simplest, fastest, and most reliable.
 
 ### 1) Install Miniconda
@@ -29,6 +29,24 @@ Now you should be able to use `mgefinder`. Test it by executing
          mgefinder --help
 
 Try going through the [tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tutorial) to learn how to use *mgefinder*
+
+## Installation Method 2: *MGEfinder* Singularity Container
+Singularity containers are like docker containers but they work better in high-performance computing (HPC) environments. A singularity container running *MGEfinder* can be downloaded directly and run as follows:
+
+### 1) Install singularity
+You don't need root privileges to download and run a singularity container. You can install singularity using conda with the command:
+        
+         conda install -c conda-forge singularity
+
+### 2) Download *MGEfinder* singularity container
+You can download the container from Singularity-Hub using the following command:
+
+         singularity pull --name mgefinder.simg shub://durrantmm/MGEfinder-singularity
+
+### 3) Run *MGEfinder*
+You can then easily run MGEfinder with a command such as:
+
+         singularity run mgefinder.simg mgefinder workflows test_workdir/
 
 [NEXT: Step-by-step tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tutorial)
 
