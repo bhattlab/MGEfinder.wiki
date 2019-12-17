@@ -1,5 +1,3 @@
-[Back to main page](https://github.com/bhattlab/MGEfinder/wiki)  
-
 This tutorial will analyze ten *E. faecium* isolates using the *MGEfinder* command-line tool.
 In our own analysis, we found that *E. faecium* isolates had especially high numbers of novel insertions.
 
