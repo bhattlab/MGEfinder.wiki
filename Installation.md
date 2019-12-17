@@ -1,4 +1,4 @@
-*MGEfinder* has only been tested on linux-64 systems and MacOSX. I have provided several methods of installation below.
+*MGEfinder* has only been tested on linux-64 systems and MacOSX. I have provided two methods of installation below.
 
 ## PREFERRED METHOD - Installing *MGEfinder* from conda environment file
 This method of installation is currently the simplest, fastest, and most reliable.
