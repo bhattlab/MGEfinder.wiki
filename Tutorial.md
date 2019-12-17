@@ -198,7 +198,7 @@ to [ResFinder](https://cge.cbs.dtu.dk/services/ResFinder/). If you wish to ident
 the HMMs provided by [ISEScan](https://www.ncbi.nlm.nih.gov/pubmed/29077810). If you wish to identify prophage
 elements, you can upload the `04.makefasta.efae_GCF_900639545.repr_seqs.fna` file to [PHASTER](http://phaster.ca/).
 
-Please refer to the [manuscript](https://doi.org/10.1101/527788) for more ideas on how you can analyze your data.
+Please refer to the [manuscript](https://www.cell.com/cell-host-microbe/fulltext/S1931-3128(19)30546-3) for more ideas on how you can analyze your data.
 
 ## Other considerations
 We hope we have made the limitations of this approach clear, and we urge you to carefully consider these limitations when analyzing your own data.
