@@ -1,6 +1,3 @@
-[Back to main page](https://github.com/bhattlab/MGEfinder/wiki)  
-
-# How it works
 The *MGEfinder* workflow is described by the schematic below:
 ![workflow image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/workflow.png)
 
