@@ -1,7 +1,35 @@
 This user manual is designed as a reference for users who have questions about *mgefinder*. It includes details about how to execute important commands, the parameters available, brief descriptions of how the command works, and descriptions of the output files.
 
 ## Primary *mgefinder* commands
-We now describe each of the primary *mgefinder* commands. These commands are at the center of the *mgefinder* workflow, and should not be ignored when doing a complete analysis.
+We now describe each of the primary *mgefinder* commands.
+
+### `workflow`
+This command strings together multiple *mgefinder* commands into a single snakemake workflow that can be parallelized. If you have multiple files that you want to analyze, this command is typically the best way to do so.
+
+#### `workflow`: Input and parameters
+The input to this command is a working directory that includes all of the necessary files in a specific directory structure. For a specific example, please see the [tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tutorial). Here is the general directory structure:
+
+    test_workdir/
+    ├── 00.assembly/
+    │   ├── <sample1>.fna
+    │   ├── <sample2>.fna
+    │   ├── <sample3>.fna
+    │   └── ...
+    ├── 00.bam/
+    │   ├── <sample1>.<genome>.bam
+    │   ├── <sample1>.<genome>.bam.bai
+    │   ├── <sample2>.<genome>.bam
+    │   ├── <sample2>.<genome>.bam.bai
+    │   ├── <sample3>.<genome>.bam
+    │   ├── <sample3>.<genome>.bam.bai
+    │   └── ...
+    └── 00.genome/
+        ├── <genome>.bam
+        └── ...
+
+#### `workflow`: Description of implementation
+
+#### `workflow`: Output file format
 
 ### `find`
 ![find image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/findflanks.png)
