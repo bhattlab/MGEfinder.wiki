@@ -58,6 +58,7 @@ The parameter `--rerun-incomplete` works the same as the Snakemake parameter. Wh
 The parameter `--keep-going` works the same as the Snakemake parameter. When this is selected, parallel jobs will continue as far as they can even if one of them fails. This is off by default.
 
 #### `workflow`: Description of implementation
+This command works by executing a snakemake workflow using the provided workflow directory. This includes calling several other mgefinder commands in succession to produce a complete analysis. To understand individual steps in the workflow, read their respective descriptions in this manual.
 
 #### `workflow`: Output file format
 
