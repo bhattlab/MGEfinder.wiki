@@ -145,7 +145,7 @@ The `01.mgefinder` directory contains intermediate *MGEfinder* files that may be
 more advanced knowledge of how the tool works. This includes the output of the `find`, `pair`, and `inferseq`
 commands.
 
-The `02.database` directory contains a dynamically-constructed database of identified elements that were identified when running *MGEfinder*. These are necessary for the `inferseq-database` commands. This file
+The `02.database` directory contains a dynamically-constructed database of elements that were identified when running *MGEfinder*. These are necessary for the `inferseq-database` commands. This file
 may be of value to the user, depending on the use case.
 
 Most of the files of value can be found in the `03.results` directory. In the case of this test dataset,
@@ -171,7 +171,7 @@ the element).
 The file `02.genotype.efae_GCF_900639545.tsv` includes insertion genotypes for all of the isolates. This
 includes the `sample`, the position of the insertion within the reference genome, the `seqid`, `cluster`, and
 `group` that indicates the identity of the inserted sequence. The final column indicates the `conf` (confidence) 
-level of the insertion. This refers primarily to how the idnetity of the sequence was inferred. The highest confidence
+level of the insertion. This refers primarily to how the identity of the sequence was inferred. The highest confidence
 inferred sequence is `IAwFC`, which indicates that the insertion was found in the expected location in the
 assembly. The degree of confidence that you should accept depends largely on the use case. If, for example,
 you are performing a re-sequencing experiment, it may be sufficient to use the `IDB` column, which includes
@@ -204,7 +204,7 @@ Please refer to the [manuscript](https://www.cell.com/cell-host-microbe/fulltext
 We hope we have made the limitations of this approach clear, and we urge you to carefully consider these limitations when analyzing your own data.
 
 Some additional details to keep in mind:
-* *MGEfinder* is not designed to identify very small indels. By default it identifies insertions as small as 70 base pairs, and under certain conditions it can reliably identify insertions as short as 30 base pairs. By default, the upper
+* *MGEfinder* is not designed to identify very small indels. By default, it identifies insertions as small as 70 base pairs, and under certain conditions, it can reliably identify insertions as short as 30 base pairs. By default, the upper
 limit on the insertion size is 200 kbp.
 * It is possible that some identified elements are in fact assembly errors, and we urge you to consider this when making
 conclusions about specific insertions.
