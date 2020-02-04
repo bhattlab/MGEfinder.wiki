@@ -35,10 +35,10 @@ The command can be run as:
 
 Additional parameters include:
 
-    -s, --snakefile TEXT
-    -c, --configfile TEXT
-    -t, --cores INTEGER
-    -m, --memory INTEGER
+    --snakefile, -s TEXT
+    --configfile, -c TEXT
+    --cores, -t INTEGER
+    --memory, -m INTEGER
     --unlock / --no-unlock
     --rerun-incomplete / --no-rerun-incomplete
     --keep-going / --no-keep-going
@@ -131,63 +131,49 @@ You can run the command as
     
 Additional parameters include:
 
-    --min_softclip_length, -minlen
-    --min_softclip_count, -mincount
-    --min_count_consensus, -mcc
-    --min_alignment_quality, -minq
-    --min_softclip_ratio, -minratio
-    --min_alignment_inner_length, -minial
-    --min_distance_to_mate, -mindist
-    --max_indel_ratio, -maxir
+    --min_softclip_length, -minlen INTEGER
+    --min_softclip_count, -mincount INTEGER
+    --min_alignment_quality, -minq INTEGER
+    --min_alignment_inner_length, -minial INTEGER
+    --min_distance_to_mate, -mindist INTEGER
+    --min_softclip_ratio, -minratio FLOAT
+    --max_indel_ratio, -maxir FLOAT
+    --large_insertion_cutoff, -lins INTEGER
+    --min_count_consensus, -mcc INTEGER
+    --sample_id, -id TEXT
+    --output_file, -o TEXT
 
-The parameter `min_softclip_length` takes an integer. 
-For a softclipped site to be considered, there must be at least one softclipped read of this length. 
-The default used is 8.
+The parameter `min_softclip_length` takes an integer. For a softclipped site to be considered, there must be at least one softclipped read of this length. The default used is 8.
  
-The parameter `min_softclip_count` takes an integer.
-It requires that for a clipped site to be considered it must be supported by at least this number of reads.
-The default used is 4.
+The parameter `min_softclip_count` takes an integer. It requires that for a clipped site to be considered it must be supported by at least this number of reads. The default used is 2.
 
-The parameter `min_count_consensus` takes an integer.
-When generating a consensus sequence for the insertion flank, it requires that each site must have at least this many 
-reads supporting it.
-The default used is 2.
+The parameter `min_alignment_quality` takes an integer. This determines the minimum mapping quality of each alignment in order for it to be considered. The default used is 20.
 
-The parameter `min_alignment_quality` takes an integer.
-This determines the minimum mapping quality of each alignment in order for it to be considered.
-The default used is 20.
+The parameter `min_alignment_inner_length` takes an integer. It filters out reads that are softclipped on both ends, and where the inner aligned portion is shorter than this length. Filtering out such reads removes a lot of potential false positives. The default is 21, if this default is changed to include insertions that create larger direct repeats, you should also increase the `min_distance_to_mate` parameter to be `min_alignment_inner_length` + 1, the `pair` command parameter `min_alignment_inner_length` must match the find `min_alignment_inner_length` parameter, and `pair` command parameter `max_direct_repeat_length` should equal `min_alignment_inner_length` - 1. If none of your reads are able to span this distance when aligning to your reference genome, then all reads will be excluded.
 
-The parameter `min_softclip_ratio` takes a float between 0 and 1.0.
-It sets a minimum for the ratio of clipped reads to all reads at a given site.
-This filters out very small indels that could disrupt the flank-pairing step.
-The default used is 0.15.
+The parameter `min_distance_to_mate` takes an integer. It filters out clipped-sites that have no other candidate flank pair nearby. In the `pair` step, we only pair flanks with each other if they are within 20 bp of each other. Filtering out sites without a candidate pair can dramatically speed up the analysis. However, if you want to keep all candidate insertion sites, you can increase this number to some very high integer. The default is 22.
 
-The parameter `min_alignment_inner_length` takes an integer.
-It filters out reads that are softclipped on both ends, and where the inner aligned portion is shorter than this length.
-Filtering out such reads removes a potential false positives.
-The default is 21, this parameter should not be changed.
+The parameter `min_softclip_ratio` takes a float between 0 and 1.0. It sets a minimum for the ratio of clipped reads to all reads at a given site. This filters out very small indels that could disrupt the flank-pairing step. The default used is 0.15.
 
-The parameter `min_distance_to_mate` takes an integer.
-It filters out clipped-sites that have no other candidate flank pair nearby. 
-In the `pair` step, we only pair flanks with each other if they are within 20 bp of 
-each other. Filtering out sites without a candidate pair can dramatically speed up the 
-analysis. However, if you want to keep all candidate insertion sites, you can increase this
-number to some very high integer. The default is 22.
+The parameter `max_indel_ratio` takes a float between 0 and 1.0. For a softclipped site to be considered, the of small insertions/deletions (as defined by `large_insertion_cutoff`) at this site must below this value. The default used is 0.03.
+
+The parameter `large_insertion_cutoff` takes an integer. Some reads are large enough to span both sides of an indel. For example, a 300 bp read may contain a 20 bp deletion relative to the reference. This parameter determines what should be considered an indel, and thus ignored, and what should be considered a large insertion and thus kept. The default is 30, meaning that is larger than 30 base pairs will be considered a large insertion.
+
+The parameter `min_count_consensus` takes an integer. When generating a consensus sequence for the insertion flank, it requires that each site must have at least this many reads supporting it. The default used is 2.
+
+The parameter `sample_id` takes a text string. This is used to specify an ID to use for this sample. the default is the absolute path to the BAM file.
+
+The parameter `output_file` takes a text string. This is the final file where the `find` results will be saved. The default is `mgefinder.find.tsv`.
 
 #### `find`: Description of implementation
 The `find` algorithm works by identifying candidate insertion sites by searching for clipped-end sites in locally 
-aligned reads. To generate a consensus sequence of the candidate flank, we use a trie-based approach intended to filter 
-out spurious reads when building a consensus sequence.  This also allows our algorithm to distinguish between multiple 
-insertions at a single site, which may be observed in a metagenomic sample, for example (analysis of metagenomic samples
-is in development).
+aligned reads. To generate a consensus sequence of the candidate flank, we use a trie-based approach intended to filter out spurious reads when building a consensus sequence.  This also allows our algorithm to distinguish between multiple insertions at a single site, which may be observed in a metagenomic sample, for example (analysis of metagenomic samples is in development).
 
 Briefly, we build a sequence Trie of all of the reads found clipped at a given site. We then generate all of the 
 unique, complete sequences by traversing the trie. We then cluster these sequences together by sequence similarity, 
 and process the different clusters separately.
 
-We then generate a consensus sequence for a given insertion flank by traversing down the trie, choosing the base with 
-the most support at each step. Evidence for a given base is calculated as the sum of all base-pair quality scores 
-originally reported in the FASTQ file.
+We then generate a consensus sequence for a given insertion flank by traversing down the trie, choosing the base with the most support at each step. Evidence for a given base is calculated as the sum of all base-pair quality scores originally reported in the FASTQ file.
 
 The consensus sequence ends when the number of reads supporting a position drops below `--min_count_consensus`.
 
