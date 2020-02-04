@@ -1,7 +1,7 @@
 This user manual is designed as a reference for users who have questions about *mgefinder*. It includes details about how to execute important commands, the parameters available, brief descriptions of how the command works, and descriptions of the output files.
 
-## Primary *mgefinder* commands
-We now describe each of the primary *mgefinder* commands.
+## *MGEfinder* commands
+We now describe each of the *mgefinder* commands.
 
 ### `workflow`
 This command strings together multiple *mgefinder* commands into a single snakemake workflow that can be parallelized. If you have multiple files that you want to analyze, this command is typically the best way to do so. If you want to learn more about snakemake, please read [here](https://snakemake.readthedocs.io/en/stable/).
