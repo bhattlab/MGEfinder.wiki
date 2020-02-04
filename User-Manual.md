@@ -119,7 +119,7 @@ And the Snakefile and config.yml files will be copied to the current directory.
 ### `find`
 ![find image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/findflanks.png)
 
-This command finds insertion sites and reconstructs the flanks of inserted sequence.
+This command finds insertion sites and reconstructs the termini of inserted sequence.
 
 #### `find`: Input and parameters
 The `find` command takes a BAM file as input. A local alignment algorithm, such as 
@@ -151,15 +151,15 @@ The parameter `min_alignment_quality` takes an integer. This determines the mini
 
 The parameter `min_alignment_inner_length` takes an integer. It filters out reads that are softclipped on both ends, and where the inner aligned portion is shorter than this length. Filtering out such reads removes a lot of potential false positives. The default is 21, if this default is changed to include insertions that create larger direct repeats, you should also increase the `min_distance_to_mate` parameter to be `min_alignment_inner_length` + 1, the `pair` command parameter `min_alignment_inner_length` must match the find `min_alignment_inner_length` parameter, and `pair` command parameter `max_direct_repeat_length` should equal `min_alignment_inner_length` - 1. If none of your reads are able to span this distance when aligning to your reference genome, then all reads will be excluded.
 
-The parameter `min_distance_to_mate` takes an integer. It filters out clipped-sites that have no other candidate flank pair nearby. In the `pair` step, we only pair flanks with each other if they are within 20 bp of each other. Filtering out sites without a candidate pair can dramatically speed up the analysis. However, if you want to keep all candidate insertion sites, you can increase this number to some very high integer. The default is 22.
+The parameter `min_distance_to_mate` takes an integer. It filters out clipped-sites that have no other candidate terminus pair nearby. In the `pair` step, we only pair termini with each other if they are within 20 bp of each other. Filtering out sites without a candidate pair can dramatically speed up the analysis. However, if you want to keep all candidate insertion sites, you can increase this number to some very high integer. The default is 22.
 
-The parameter `min_softclip_ratio` takes a float between 0 and 1.0. It sets a minimum for the ratio of clipped reads to all reads at a given site. This filters out very small indels that could disrupt the flank-pairing step. The default used is 0.15.
+The parameter `min_softclip_ratio` takes a float between 0 and 1.0. It sets a minimum for the ratio of clipped reads to all reads at a given site. This filters out very small indels that could disrupt the terminus-pairing step. The default used is 0.15.
 
 The parameter `max_indel_ratio` takes a float between 0 and 1.0. For a softclipped site to be considered, the of small insertions/deletions (as defined by `large_insertion_cutoff`) at this site must below this value. The default used is 0.03.
 
 The parameter `large_insertion_cutoff` takes an integer. Some reads are large enough to span both sides of an indel. For example, a 300 bp read may contain a 20 bp deletion relative to the reference. This parameter determines what should be considered an indel, and thus ignored, and what should be considered a large insertion and thus kept. The default is 30, meaning that is larger than 30 base pairs will be considered a large insertion.
 
-The parameter `min_count_consensus` takes an integer. When generating a consensus sequence for the insertion flank, it requires that each site must have at least this many reads supporting it. The default used is 2.
+The parameter `min_count_consensus` takes an integer. When generating a consensus sequence for the insertion terminus, it requires that each site must have at least this many reads supporting it. The default used is 2.
 
 The parameter `sample_id` takes a text string. This is used to specify an ID to use for this sample. the default is the absolute path to the BAM file.
 
@@ -167,13 +167,13 @@ The parameter `output_file` takes a text string. This is the final file where th
 
 #### `find`: Description of implementation
 The `find` algorithm works by identifying candidate insertion sites by searching for clipped-end sites in locally 
-aligned reads. To generate a consensus sequence of the candidate flank, we use a trie-based approach intended to filter out spurious reads when building a consensus sequence.  This also allows our algorithm to distinguish between multiple insertions at a single site, which may be observed in a metagenomic sample, for example (analysis of metagenomic samples is in development).
+aligned reads. To generate a consensus sequence of the candidate terminus, we use a trie-based approach intended to filter out spurious reads when building a consensus sequence.  This also allows our algorithm to distinguish between multiple insertions at a single site, which may be observed in a metagenomic sample, for example (analysis of metagenomic samples is in development).
 
 Briefly, we build a sequence Trie of all of the reads found clipped at a given site. We then generate all of the 
 unique, complete sequences by traversing the trie. We then cluster these sequences together by sequence similarity, 
 and process the different clusters separately.
 
-We then generate a consensus sequence for a given insertion flank by traversing down the trie, choosing the base with the most support at each step. Evidence for a given base is calculated as the sum of all base-pair quality scores originally reported in the FASTQ file.
+We then generate a consensus sequence for a given insertion termines by traversing down the trie, choosing the base with the most support at each step. Evidence for a given base is calculated as the sum of all base-pair quality scores originally reported in the FASTQ file.
 
 The consensus sequence ends when the number of reads supporting a position drops below `--min_count_consensus`.
 
@@ -186,9 +186,7 @@ By default, `find` will write to a file named `mgefinder.find.tsv` (The name can
 3. `contig` - The name of the contig where the terminus was identified.
 4. `pos` - The exact base pair position of where the clipped-ends begin, the presumed start of the insertion. 
 This location is 0-based with respect to the reference genome used.
-5. `orient` - The orientation of the flank. `5p` refers to the 5' end of an insertion, which suggests this flank runs 
-from the 5' to the 3' direction with respect to the reference genome. `3p` refers to the 3' end of an insertion, which 
-suggests the flank runs from the 3' to the 5' direction with respect to the reference genome.
+5. `orient` - The orientation of the terminus. `5p` refers to the 5' end of an insertion, which suggests this terminus runs from the 5' to the 3' direction with respect to the reference genome. `3p` refers to the 3' end of an insertion, which suggests the terminus runs from the 3' to the 5' direction with respect to the reference genome.
 6. `softclip_count_5p` - The total number of reads clipped from the 5' to 3' direction at this site.
 7. `softclip_count_3p` - The total number of reads clipped from the 3' to 5' direction at this site.
 8. `runthrough_count` - The total number of reads that run through the insertion site without being clipped.
@@ -206,22 +204,22 @@ site.
 14. `total_count` - The sum of the `softclip_count_5p`, `softclip_count_3p`, `runthrough_count`, 
 `small_insertion_count_5p`, `small_insertion_count_3p`, and `deletion_count` columns.
 15. `consensus_softclip_count` - The number of clipped reads at this site that specifically support the 
-consensus flank sequence on this line. This will be used as the `softclip_count_5p` and `softclip_count_3p` columns
+consensus terminus sequence on this line. This will be used as the `softclip_count_5p` and `softclip_count_3p` columns
 in the file generated by running the `pair` command.
-16. `consensus_seq` - The consensus sequence for the insertion flank identified at this site.
+16. `consensus_seq` - The consensus sequence for the insertion terminus identified at this site.
     
 This intermediate file is not particularly valuable to users on its own, and it is primarily intended to be used
 internally by *mgefinder* in the next step.
 
 ### `pair`
-This command pairs insertion flanks with each other to represent the 5' and 3' flanks of a candidate insertion.
+This command pairs insertion termini with each other to represent the 5' and 3' termini of a candidate insertion.
 
 #### `pair`: Input and parameters
 You can run the `pair` command as
 
-    mgefinder pair FLANKSFILE BAMFILE REFERENCE_GENOME
+    mgefinder pair FINDFILE BAMFILE REFERENCE_GENOME
 
-Where `FLANKSFILE` is the output of the `find` command, `BAMFILE` is the binary sequence alignment file used as 
+Where `FINDFILE` is the output of the `find` command, `BAMFILE` is the binary sequence alignment file used as 
 input for `find`, and `REFERENCE_GENOME` is the reference genome that `BAMFILE` was aligned to.
 
 Additional parameters include:
@@ -232,8 +230,8 @@ Additional parameters include:
     --max_junction_spanning_prop, -maxjsp
 
 The parameter `max_direct_repeat_length` takes an integer. This specifies the maximum distance that oppositely-oriented
-insertion flanks can be from each other in order to consider pairing them together. Since insertions often cause direct
-repeats at the insertion site, the location of the insertion flanks are often separated by several base pairs. 
+insertion termini can be from each other in order to consider pairing them together. Since insertions often cause direct
+repeats at the insertion site, the location of the insertion termini are often separated by several base pairs. 
 The default for this parameter is 20. This means that our algorithm by default will NOT identify true insertions that 
 create direct repeats that exceed 20 base pairs.
 
@@ -254,16 +252,16 @@ If the number of reads spanning the insertion junction without being clipped exc
 at the site, then it will be ignored. By default, this parameter is 0.15.
 
 #### `pair`: Description of implementation
-The `pair` command uses a variety of techniques to pair flanks with each other. It first filters insertion flanks 
+The `pair` command uses a variety of techniques to pair termini with each other. It first filters insertion termini 
 by the `--max_direct_repeat_length` parameter. It then does pairwise comparisons between all nearby, oppositely-oriented 
-insertion flanks to determine if they share inverted repeats at their termini, a common feature of many prokaryotic 
+insertion termini to determine if they share inverted repeats at their termini, a common feature of many prokaryotic 
 insertion sequences. It then prioritizes all pairs by the following parameters, in order: 
 1. The length of the inverted repeat identified, if any. Pairs with longer shared inverted repeats receive higher 
 priority.
-2. The difference in the number of softclipped reads that support the insertion flanks. 
-Pairs that have a similar number of reads supporting each flank are given higher priority.
-3. The difference in the length of the recovered insertion flanks. 
-If the two insertion flanks have very similar lengths, they are given higher priority than pairs with disparate flank 
+2. The difference in the number of softclipped reads that support the insertion termini. 
+Pairs that have a similar number of reads supporting each terminus are given higher priority.
+3. The difference in the length of the recovered insertion termini. 
+If the two insertion termini have very similar lengths, they are given higher priority than pairs with disparate terminus 
 lengths.
 
 It then filters sites with too many junction-spanning reads (see `max_junction_spanning_prop`), and infers the identity
@@ -277,24 +275,24 @@ By default, `pair` will write to a file named `mgefinder.pair.tsv` (The name can
 1. `pair_id` - An arbitrary identifier used to identify the candidate insertion. This is an important identifier that
 is used to relate the output of the `pair` command to the output of the various `inferseq` commands.
 2. `contig` - The name of the contig where the pair was identified.
-3. `pos_5p` - The exact base pair position of where the clipped-ends of the 5' insertion flank begin, the presumed 
+3. `pos_5p` - The exact base pair position of where the clipped-ends of the 5' insertion terminus begin, the presumed 
 start of the insertion. This location is 0-based with respect to the reference genome used.
-3. `pos_3p` - The exact base pair position of where the clipped-ends of the 3' insertion flank begin, the presumed 
+3. `pos_3p` - The exact base pair position of where the clipped-ends of the 3' insertion terminus begin, the presumed 
 end of the insertion. This location is 0-based with respect to the reference genome used.
-4. `softclip_count_5p` - The number of clipped reads at this site that support the 5' insertion flank. This is taken 
+4. `softclip_count_5p` - The number of clipped reads at this site that support the 5' insertion terminus. This is taken 
 directly from the `consensus_softclip_count` of the `find` output file.
-5. `softclip_count_4p` - The number of clipped reads at this site that support the 3' insertion flank. This is also 
+5. `softclip_count_4p` - The number of clipped reads at this site that support the 3' insertion terminus. This is also 
 taken directly from the `consensus_softclip_count` of the `find` output file.
-6.  `total_count_5p` - The total number of reads found at the insertion site for the 5' flank.
-7. `total_count_3p` - The total number of reads found at the inseriton site for the 3' flank.
+6.  `total_count_5p` - The total number of reads found at the insertion site for the 5' terminus.
+7. `total_count_3p` - The total number of reads found at the inseriton site for the 3' terminus.
 8. `spanning_count` - The total reads that are found to span the 5' and 3' insertion sites by 10 bp in both directions.
-9. `has_IR` - A boolean True/False indicating whether or not the flank pair contains inverted repeats at their end, a 
+9. `has_IR` - A boolean True/False indicating whether or not the terminus pair contains inverted repeats at their end, a 
 common feature of many inserted elements.
 10. `IR_length` - The length of the detected inverted repeat.
-11. `IR_5p` - The inverted repeat in the 5' flank.
-12. `IR_3p` - The inverted repeat in the 3' flank.
-13. `seq_5p` - The consensus sequence of the 5' flank.
-14. `seq_3p` - The consensus sequence of the 3' flank.
+11. `IR_5p` - The inverted repeat in the 5' terminus.
+12. `IR_3p` - The inverted repeat in the 3' terminus.
+13. `seq_5p` - The consensus sequence of the 5' terminus.
+14. `seq_3p` - The consensus sequence of the 3' terminus.
 15. `direct_repeat_reference` - The sequence of the direct repeat created, using the reference genome to infer this
 direct repeat. 
 16. `direct_repeat_reads_consensus` - The sequence of the direct repeat created, but using information from the reads 
@@ -309,7 +307,7 @@ inference approaches are implemented and described in the following sections.
 ### `inferseq-reference`
 ![inferseq reference image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/inferseqreference.png)
 
-This command infers the identity of insertions by aligning the flanks of candidate pairs to a reference genome.
+This command infers the identity of insertions by aligning the termini of candidate pairs to a reference genome.
 
 #### `inferseq-reference`: Input and parameters
 The `inferseq-reference` command takes the output of the `pair` command and a reference genome as input.
@@ -336,23 +334,23 @@ Additional parameters include:
     --keep-intermediate/--no-keep-intermediate
 
 
-The parameter `min_perc_identity` takes an float between 0 and 1. When aligning candidate insertion flanks to the
+The parameter `min_perc_identity` takes an float between 0 and 1. When aligning candidate insertion termini to the
 reference genome, it will only consider alignments that exceed this percentage identity with the reference. The default
 for this parameter is 0.95. 
 
 The parameter `max_internal_softclip_prop` takes an float between 0 and 1. This is an additional candidate insertion
-flank alignment filter. If the aligned flanks are internally clipped by a proportion of their total length that exceeds
+terminus alignment filter. If the aligned termini are internally clipped by a proportion of their total length that exceeds
 this number, then the alignment is excluded. For example, imagine the alignment:
 
     -------->          <----------
-    flank1                  flank2
+    terminus1            terminus2
 
 Imagine the vertical bar `|` indicating that one of the alignments is clipped at a specific site, such as:
     
     -------->         <---|-------
-    flank1                  flank2
+    terminus1            terminus2
 
-If the proportion of the clipped end of the flank2 alignment exceeds 0.05 (by default), then this alignment will be
+If the proportion of the clipped end of the terminus2 alignment exceeds 0.05 (by default), then this alignment will be
 excluded.
 
 The parameter `max_inferseq_size` excludes inferred sequences that are larger than `max_inferseq_size`. The default for
@@ -368,17 +366,17 @@ be deleted or kept, which can be useful for debugging purposes.
 
 #### `inferseq-reference`: Description of implementation
 A schematic of how this step is implemented is shown above, but more details are given here. First, if the reference
-genome is not already bowtie2 indexed, *mgefinder* will index the genome. Next, it will align the individual flanks 
+genome is not already bowtie2 indexed, *mgefinder* will index the genome. Next, it will align the individual termini 
 to the reference genome. It will then filter the alignments according to the `min_perc_identity` parameter, and it will
 also filter alignments that are clipped to on their outer edge. It will then iterate through the sorted alignments and
-pair flanks with each other. This approach will actually take the minimum non-overlapping alignment pairs, and ignore
+pair termini with each other. This approach will actually take the minimum non-overlapping alignment pairs, and ignore
 all other combinations of alignments, as described in the schematic below:
 
 ![min_overlap image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/minimum_nonoverlapping_windows.png)
 
 Next, candidate pairs will be filtered according to the `max_internal_softclip_prop` parameter, and the 
 inferred sequence size filters (`max_inferseq_size` and `min_inferseq_size`). Finally using the sum of the alignment
-scores of both flanks in each pair, we filter out all pairs that do not have the maximum alignment score. This leaves
+scores of both termini in each pair, we filter out all pairs that do not have the maximum alignment score. This leaves
 us with a set of final inferred sequences of equal quality.
 
 #### `inferseq-reference`: Output file format
@@ -408,7 +406,7 @@ the sequencing reads were aligned to.
 ### `inferseq-assembly`
 ![inferseq assembly image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/inferseqassembly.png)
 
-This command infers the identity of insertions by aligning the flanks of candidate pairs to a sequence assembly of the
+This command infers the identity of insertions by aligning the termini of candidate pairs to a sequence assembly of the
 isolate of interest. We recommend using [SPAdes](http://cab.spbu.ru/software/spades/)  to assemble the genome of the 
 isolate of interest.
 
@@ -443,9 +441,9 @@ These additional parameters are identical in function to the parameters describe
 Details about how this step is implemented are shown in Figures a and b above. The sequence of steps is very similar to
 those described in the "`inferseq-reference`: Description of implementation" section above, with important differences. 
 Two alignments to the assembly are performed. In the first step, 25 base pairs of reference genome are appended to the 
-beginning of the flanks before alignment (See Figure a above). This allows us to determine if the insertion has 
+beginning of the termini before alignment (See Figure a above). This allows us to determine if the insertion has 
 assembled within the expected sequence context, which gives us greater confidence that it the inferred identity of the 
-insertion is of high quality. Then the flanks are aligned without the appended context sequence to infer the identity of
+insertion is of high quality. Then the termini are aligned without the appended context sequence to infer the identity of
 the insertion. Both of these types of inferred sequences are then reported in the output file.
 
 #### `inferseq-assembly`: Output file format
@@ -471,14 +469,14 @@ from each other. It is limited, however, by the quality of the genome assembly. 
 cannot be properly assembled will be missed.
 
 ### `inferseq-overlap`
-In certain situations, the identity of the inserted sequence can be inferred by attempting to overlap the flanks.
+In certain situations, the identity of the inserted sequence can be inferred by attempting to overlap the termini.
 For example:
 
-    flank1 ----------------->
-                        ||||
-                       <-------------------flank 2
+    terminus1 ----------------->
+                           ||||
+                          <-------------------terminus2
 
-In the situation depicted above, `flank1` and `flank2` overlap, and they can be merged into a single insertion.
+In the situation depicted above, `terminus1` and `terminus2` overlap, and they can be merged into a single insertion.
 
 This command performs this merging operation, if possible.
 
@@ -494,17 +492,15 @@ Additional parameters include:
     --min_overlap_score, -minscore
     --min_overlap_perc_identity, -minopi
 
-The parameter `min_overlap_score` determines the minimum alignment score necessary for two flanks to be merged. 
+The parameter `min_overlap_score` determines the minimum alignment score necessary for two termini to be merged. 
 Matched positions increase the score by 1, and mismatch positions decrease the score by 1. 
 
-The parameter `min_overlap_perc_identity` is the minimum sequence identity between the overlapping portion of the two
-flanks that is required for them to merge.
+The parameter `min_overlap_perc_identity` is the minimum sequence identity between the overlapping portion of the two termini that is required for them to merge.
 
 #### `inferseq-overlap`: Description of implementation
-The merging procedure taken here is quite simple. Flanks are scanned across each other one base pair at a time.
+The merging procedure taken here is quite simple. Termini are scanned across each other one base pair at a time.
 The overlapping portions are checked for matching base pairs, with matches increasing the overlap score by one, and 
-mismatches decreasing the score by one. The parameters `min_overlap_score` and `min_overlap_perc_identity` are used
-to determine if the flanks are merged into a single sequence.
+mismatches decreasing the score by one. The parameters `min_overlap_score` and `min_overlap_perc_identity` are used to determine if the termini are merged into a single sequence.
 
 
 #### `inferseq-overlap`: Output file format
@@ -514,7 +510,7 @@ with the `--output_file` parameter). The columns of this file are the same as th
 
 2. `method` - The method used to infer the sequence which will always be `inferrred_overlap` when using the 
 `inferseq-overlap` command.
-3. `loc` - The portions of flank1 and flank2 that are kept to form the final merged sequence. This is in the form
+3. `loc` - The portions of terminus1 and terminus2 that are kept to form the final merged sequence. This is in the form
 `seq_5p:START_5p-END_5p;seq_3p:START_3p-END_3p`.
 
 This is valuable to the user primarily for filtering out insertions that are smaller in size, as this step is 
@@ -525,7 +521,7 @@ analyses.
 ### `inferseq-database`
 ![inferseq database image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/inferseqdatabase.png)
 
-This command infers the identity of insertions by aligning the flanks of candidate pairs to a database of query
+This command infers the identity of insertions by aligning the termini of candidate pairs to a database of query
 sequences. Ideally, this database is filtered to remove redundant sequences, which may dramatically reduce the amount
 of time required to run this step.
 
@@ -550,27 +546,23 @@ Additional parameters include:
     --keep-intermediate / --no-keep-intermediate
   
 
-The parameter `min_perc_identity` takes an float between 0 and 1. When aligning candidate insertion flanks to the
+The parameter `min_perc_identity` takes an float between 0 and 1. When aligning candidate insertion termini to the
 query sequence database, it will only consider alignments that exceed this percentage identity with the reference. 
 The default for this parameter is 0.90, which is more lenient than the cutoff used in the `inferseq-reference` and
 `inferseq-assembly` commands. 
 
-The parameter `max_internal_softclip_prop` takes an float between 0 and 1. This is an additional candidate insertion
-flank alignment filter. If the aligned flanks are internally clipped by a proportion of their total length that exceeds
-this number, then the alignment is excluded. See "`inferseq-reference`: Input and parameters" for more details on how 
-this parameter works.
+The parameter `max_internal_softclip_prop` takes an float between 0 and 1. This is an additional candidate insertion terminus alignment filter. If the aligned termini are internally clipped by a proportion of their total length that exceeds this number, then the alignment is excluded. See "`inferseq-reference`: Input and parameters" for more details on how this parameter works.
 
-The parameter `max_edge_distance` takes an integer. This determines how close the aligned flanks must be to the edge
-of the sequence in order to keep the alignments (See Figure d above). The default for this parameter is 10.
+The parameter `max_edge_distance` takes an integer. This determines how close the aligned termini must be to the edge of the sequence in order to keep the alignments (See Figure d above). The default for this parameter is 10.
 
 The `--keep-intermediate/--no-keep-intermediate` will determine whether or not the intermediate alignment file will
 be deleted or kept, which can be useful for debugging purposes.
 
 #### `inferseq-database`: Description of implementation
 This sequence inference approach assumes that the inserted sequences of interest exist within the query database itself.
-It aligns flank pairs to this database, and determines whether or not they align to a given a sequence. Aligned flanks
-that do not meet the `min_perc_identity` cutoff are removed, and only inferred sequences where both flank pairs align
-to the edge of the sequence of interest are kept, where the aligned flanks are allowed to be within `max_edge_distance`
+It aligns terminus pairs to this database, and determines whether or not they align to a given a sequence. Aligned termini
+that do not meet the `min_perc_identity` cutoff are removed, and only inferred sequences where both terminus pairs align
+to the edge of the sequence of interest are kept, where the aligned termini are allowed to be within `max_edge_distance`
 base pairs of the end of the query sequence.
 
 #### `inferseq-database`: Output file format
@@ -581,7 +573,7 @@ with the `--output_file` parameter). The columns of this file are the same as th
 2. `method` - The method used to infer the sequence which will always be `inferrred_daatabase` when using the 
 `inferseq-database` command.
 
-All sequences in the database that are matched equal matches for a given flank pair will be returned.
+All sequences in the database that are matched equal matches for a given terminus pair will be returned.
 
 This is a valuable approach to taken when information about the inserted elements is already known beforehand. This
 database can include several insertion sequences that are relevant to the species under study, for example. It is 
@@ -641,7 +633,7 @@ By default `min_alignment_quality` is 20 and `min_alignment_inner_length` is 21.
 
 #### `recall`: Description of implementation
 
-Recall works very similarly to the find algorithm, but it does not attempt to reconstruct consensus flanks.
+Recall works very similarly to the find algorithm, but it does not attempt to reconstruct consensus termini.
 It's only goal is to gather read information about the sites present in the `PAIRSFILE`. This can then be used in other
 analyses.
 
