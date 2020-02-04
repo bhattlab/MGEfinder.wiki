@@ -62,6 +62,51 @@ This command works by executing a snakemake workflow using the provided workflow
 
 #### `workflow`: Output file format
 
+This workflow generates three more directories in the provided working directory:
+
+    01.mgefinder
+    02.database
+    03.results
+    
+The `01.mgefinder` directory contains intermediate *MGEfinder* files that may be of interest to individuals with
+more advanced knowledge of how the tool works. This includes the output of the `find`, `pair`, and `inferseq`
+commands.
+
+The `02.database` directory contains a dynamically-constructed database of elements that were identified when running *MGEfinder*. These are necessary for the `inferseq-database` commands. This file
+may be of value to the user, depending on the use case.
+
+Most of the files of value can be found in the `03.results` directory. They will be named according to the following format:
+
+    workdir/
+        └── <genome>/
+            ├── 01.clusterseq.<genome>.tsv
+            ├── 02.genotype.<genome>.tsv
+            ├── 03.summarize.<genome>.clusters.tsv
+            ├── 03.summarize.<genome>.groups.tsv
+            ├── 04.makefasta.<genome>.all_seqs.fna
+            └── 04.makefasta.<genome>.repr_seqs.fna
+
+The file `01.clusterseq.<genome>.tsv` a complete list of all inferred sequences
+for all ten files. This file includes the `sample`, `pair_id` (refers to results of the `pair` output files),
+`method` (sequence inference method, such as `inferred_assembly_with_full_context`), `loc` (the location
+of where the sequence was found, either in the reference genome, assembly, or dynamically-constructed database),
+the `inferred_seq_length`, the `seqid` (an identifier for each unique sequence), `cluster` (an identifier for the 
+sequence cluster), `group` (an identifier for the cluster group), and the `inferred_seq` (nucleotide sequence of
+the element).
+
+The file `02.genotype.<genome>.tsv` includes insertion genotypes for all of the isolates. This
+includes the `sample`, the position of the insertion within the reference genome, the `seqid`, `cluster`, and
+`group` that indicates the identity of the inserted sequence. The final column indicates the `conf` (confidence) 
+level of the insertion. This refers primarily to how the identity of the sequence was inferred. The highest confidence inferred sequence is `IAwFC`, which indicates that the insertion was found in the expected location in the assembly. The degree of confidence that you should accept depends largely on the use case. If, for example,
+you are performing a re-sequencing experiment, it may be sufficient to use the `IDB` column, which includes
+sequences inferred from the reference genome and/or the dynamically-constructed database.
+
+The files `03.summarize.<genome>.clusters.tsv` and `03.summarize.<genome>.groups.tsv` provide summary statistics for each of the sequence clusters and groups, respectively. This can be used to perform further QC on the identified elements, and to stratify elements by their transposability. Some important columns include 
+`num_unique_sites_all`, which refers to the number of unique sites in the reference genome where sequence cluster was found at least once in at least one isolate. and `num_unique_sites_unambig`, which refers to the number of unique sites where the cluster is the unambiguously assigned element (often two clusters will be assigned to a single site when the exact element cluster cannot be identified). See the manual for more details on these output files.
+
+The files `04.makefasta.<genome>.all_seqs.fna` and `04.makefasta.<genome>.repr_seqs.fna` include FASTA
+files of all identified elements found in the `genotype` and `summarize` files. The `*.all_seqs.fna` includes all unique sequences identified (even if they differ by a single base pair), and `*.repr_seqs.fna` includes the representative sequence for each element cluster.
+
 ### `find`
 ![find image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/findflanks.png)
 
