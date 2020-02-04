@@ -107,6 +107,15 @@ The files `03.summarize.<genome>.clusters.tsv` and `03.summarize.<genome>.groups
 The files `04.makefasta.<genome>.all_seqs.fna` and `04.makefasta.<genome>.repr_seqs.fna` include FASTA
 files of all identified elements found in the `genotype` and `summarize` files. The `04.makefasta.<genome>.all_seqs.fna` includes all unique sequences identified (even if they differ by a single base pair), and `04.makefasta.<genome>.repr_seqs.fna` includes the representative sequence for each element cluster.
 
+### `getworkflow`
+This is a very simple command provided for convenience. It just copies the default Snakefile and config file for the workflow command to the current working directory. These files can then be edited as the user wishes, and then they can be used with the `workflow` command and the `--snakefile` and `--configfile` parameters.
+
+To execute the command, simply type
+
+    mgefinder getworkflow
+
+And the Snakefile and config.yml files will be copied to the current directory.
+
 ### `find`
 ![find image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/findflanks.png)
 
