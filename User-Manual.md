@@ -4,7 +4,7 @@ This user manual is designed as a reference for users who have questions about *
 We now describe each of the primary *mgefinder* commands.
 
 ### `workflow`
-This command strings together multiple *mgefinder* commands into a single snakemake workflow that can be parallelized. If you have multiple files that you want to analyze, this command is typically the best way to do so.
+This command strings together multiple *mgefinder* commands into a single snakemake workflow that can be parallelized. If you have multiple files that you want to analyze, this command is typically the best way to do so. If you want to learn more about snakemake, please read [here](https://snakemake.readthedocs.io/en/stable/).
 
 #### `workflow`: Input and parameters
 The input to this command is a working directory that includes all of the necessary files in a specific directory structure. For a specific example, please see the [tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tutorial). Here is the general directory structure:
@@ -28,6 +28,34 @@ The input to this command is a working directory that includes all of the necess
         └── ...
 
 Be sure to keep the file naming consistent with what is shown above, including directory names and suffixes. <genome> refers to the name of the genome to which the sample was aligned. *Make sure that the only periods in your file names are the ones shown above.*
+
+The command can be run as:
+
+    mgefinder workflow WORKDIR
+
+Additional parameters include:
+
+    -s, --snakefile TEXT
+    -c, --configfile TEXT
+    -t, --cores INTEGER
+    -m, --memory INTEGER
+    --unlock / --no-unlock
+    --rerun-incomplete / --no-rerun-incomplete
+    --keep-going / --no-keep-going
+
+The parameter `--snakefile` takes a text string specifying the path to the Snakefile that you want to use. A default Snakefile is provided that should work for most use cases.
+
+The parameter `--configfile` takes a text string specifying the path to the config file that you want to use. A default configfile is provided that should work for most use cases.
+
+The parameter `--cores` takes an integer and specifies the number of available cores for parallelizing those commands that can be parallelized. The default is 1. We recommend using as many cores as you have available.
+
+The parameter `--memory` takes an integer and species the memory limit in megabytes. The default is 16000, you can change this amount to fit your machine's available memory.
+
+The parameter `--unlock` works the same way as the `--unlock` parameter provided to Snakemake. It unlocks a working directory that was locked due to some error. This is off by default.
+
+The parameter `--rerun-incomplete` works the same as the Snakemake parameter. When this is selected, the rules used to generate files that are found to be incomplete will be rerun to produce complete files. This is off by default.
+
+The parameter `--keep-going` works the same as the Snakemake parameter. When this is selected, parallel jobs will continue as far as they can even if one of them fails. This is off by default.
 
 #### `workflow`: Description of implementation
 
