@@ -105,7 +105,7 @@ The files `03.summarize.<genome>.clusters.tsv` and `03.summarize.<genome>.groups
 `num_unique_sites_all`, which refers to the number of unique sites in the reference genome where sequence cluster was found at least once in at least one isolate. and `num_unique_sites_unambig`, which refers to the number of unique sites where the cluster is the unambiguously assigned element (often two clusters will be assigned to a single site when the exact element cluster cannot be identified). See the manual for more details on these output files.
 
 The files `04.makefasta.<genome>.all_seqs.fna` and `04.makefasta.<genome>.repr_seqs.fna` include FASTA
-files of all identified elements found in the `genotype` and `summarize` files. The `*.all_seqs.fna` includes all unique sequences identified (even if they differ by a single base pair), and `*.repr_seqs.fna` includes the representative sequence for each element cluster.
+files of all identified elements found in the `genotype` and `summarize` files. The `04.makefasta.<genome>.all_seqs.fna` includes all unique sequences identified (even if they differ by a single base pair), and `04.makefasta.<genome>.repr_seqs.fna` includes the representative sequence for each element cluster.
 
 ### `find`
 ![find image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/findflanks.png)
