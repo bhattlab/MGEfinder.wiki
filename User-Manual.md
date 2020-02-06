@@ -181,7 +181,7 @@ The consensus sequence ends when the number of reads supporting a position drops
 By default, `find` will write to a file named `mgefinder.find.tsv` (The name can be changed with the 
 `--output_file` parameter). The columns of this file are described as follows:
 
-1. `sample_id` - A user-specified field used to identify the sample.
+1. `sample` - A user-specified field used to identify the sample.
 2. `terminus_id` - An arbitrary identifier used internally by *mgefinder*.
 3. `contig` - The name of the contig where the terminus was identified.
 4. `pos` - The exact base pair position of where the clipped-ends begin, the presumed start of the insertion. 
@@ -224,38 +224,27 @@ input for `find`, and `REFERENCE_GENOME` is the reference genome that `BAMFILE` 
 
 Additional parameters include:
 
-    --max_direct_repeat_length, -maxdr
-    --min_alignment_quality, -minq
-    --min_alignment_inner_length, -minial
-    --max_junction_spanning_prop, -maxjsp
+    --max_direct_repeat_length, -maxdr INTEGER
+    --min_alignment_quality, -minq INTEGER
+    --min_alignment_inner_length, -minial INTEGER
+    --max_junction_spanning_prop, -maxjsp FLOAT
+    --large_insertion_cutoff, -lins INTEGER
+    --output_file, -o TEXT
 
-The parameter `max_direct_repeat_length` takes an integer. This specifies the maximum distance that oppositely-oriented
-insertion termini can be from each other in order to consider pairing them together. Since insertions often cause direct
-repeats at the insertion site, the location of the insertion termini are often separated by several base pairs. 
-The default for this parameter is 20. This means that our algorithm by default will NOT identify true insertions that 
-create direct repeats that exceed 20 base pairs.
+The parameter `max_direct_repeat_length` takes an integer. This specifies the maximum distance that oppositely-oriented insertion termini can be from each other in order to consider pairing them together. Since insertions often cause direct repeats at the insertion site, the location of the insertion termini are often separated by several base pairs. The default for this parameter is 20. This means that our algorithm by default will NOT identify true insertions that create direct repeats that exceed 20 base pairs. If you want to increase this parameter, you must also change the `find` parameter `min_distance_to_mate` to be `min_alignment_inner_length` + 1, the `pair` command parameter `min_alignment_inner_length` must match the find `min_alignment_inner_length` parameter, and `pair` command parameter `max_direct_repeat_length` should equal `min_alignment_inner_length` - 1.
 
-The parameter `min_alignment_quality` takes an integer. This determines the minimum mapping quality of each alignment
-in order for it to be considered. The default used is 20. This should be the same as the `--min_alignment_quality`
-parameter in `find`.
+The parameter `min_alignment_quality` takes an integer. This determines the minimum mapping quality of each alignment in order for it to be considered. The default used is 20. This should be the same as the `min_alignment_quality` parameter in `find`.
 
-The parameter `min_alignment_inner_length` takes an integer.
-It filters out reads that are softclipped on both ends, and where the inner aligned portion is shorter than this length.
-Filtering out such reads removes a potential false positives.
-The default is 21, this parameter should not be changed, and it should be the same as the value of 
-`--min_alignment_inner_length` used in `find.`
+The parameter `min_alignment_inner_length` takes an integer. It filters out reads that are softclipped on both ends, and where the inner aligned portion is shorter than this length. Filtering out such reads removes a potential false positives. The default is 21, this parameter should not be changed, and it should be the same as the value of `--min_alignment_inner_length` used in `find.` If you want to increase this parameter, you must also change the `find` parameter `min_distance_to_mate` to be `min_alignment_inner_length` + 1, the `pair` command parameter `min_alignment_inner_length` must match the find `min_alignment_inner_length` parameter, and `pair` command parameter `max_direct_repeat_length` should equal `min_alignment_inner_length` - 1.
 
-The parameter `max_junction_spanning_prop` takes an integer. This is used to filter out low-confidence insertion pairs,
-or insertions that are occurring in duplicated regions. We expect that very few reads will fully span the insertion
-junction, as that would indicate that the insertion site does not contain the insertion somewhere in the isolate. 
-If the number of reads spanning the insertion junction without being clipped exceeds this proportion of the total reads
-at the site, then it will be ignored. By default, this parameter is 0.15.
+The parameter `max_junction_spanning_prop` takes an integer. This is used to filter out low-confidence insertion pairs, or insertions that are occurring in duplicated regions. We expect that very few reads will fully span the insertion junction, as that would indicate that the insertion site does not contain the insertion somewhere in the isolate.  If the number of reads spanning the insertion junction without being clipped exceeds this proportion of the total reads at the site, then it will be ignored. By default, this parameter is 0.15.
+
+The parameter `large_insertion_cutoff` takes an integer. Some reads are large enough to span both sides of an indel. For example, a 300 bp read may contain a 20 bp deletion relative to the reference. This parameter determines what should be considered an indel, and thus ignored, and what should be considered a large insertion and thus kept. The default is 30, meaning that is larger than 30 base pairs will be considered a large insertion.
+
+The parameter `output_file` takes a text string. This is the final file where the `find` results will be saved. The default is `mgefinder.pair.tsv`.
 
 #### `pair`: Description of implementation
-The `pair` command uses a variety of techniques to pair termini with each other. It first filters insertion termini 
-by the `--max_direct_repeat_length` parameter. It then does pairwise comparisons between all nearby, oppositely-oriented 
-insertion termini to determine if they share inverted repeats at their termini, a common feature of many prokaryotic 
-insertion sequences. It then prioritizes all pairs by the following parameters, in order: 
+The `pair` command uses a variety of techniques to pair termini with each other. It first filters insertion termini by the `--max_direct_repeat_length` parameter. It then does pairwise comparisons between all nearby, oppositely-oriented insertion termini to determine if they share inverted repeats at their termini, a common feature of many prokaryotic insertion sequences. It then prioritizes all pairs by the following parameters, in order: 
 1. The length of the inverted repeat identified, if any. Pairs with longer shared inverted repeats receive higher 
 priority.
 2. The difference in the number of softclipped reads that support the insertion termini. 
@@ -264,45 +253,32 @@ Pairs that have a similar number of reads supporting each terminus are given hig
 If the two insertion termini have very similar lengths, they are given higher priority than pairs with disparate terminus 
 lengths.
 
-It then filters sites with too many junction-spanning reads (see `max_junction_spanning_prop`), and infers the identity
-of the direct repeat created by the insertion, if any. We realize that these are somewhat arbitrary filters, and we 
-welcome suggestions from the users on how this might be improved.
+It then filters sites with too many junction-spanning reads (see `max_junction_spanning_prop`), and infers the identity of the direct repeat created by the insertion, if any. We realize that these are somewhat arbitrary filters, and we welcome suggestions from the users on how this might be improved.
 
 #### `pair`: Output file format
 By default, `pair` will write to a file named `mgefinder.pair.tsv` (The name can be changed with the 
 `--output_file` parameter). The columns of this file are described as follows:
 
-1. `pair_id` - An arbitrary identifier used to identify the candidate insertion. This is an important identifier that
-is used to relate the output of the `pair` command to the output of the various `inferseq` commands.
-2. `contig` - The name of the contig where the pair was identified.
-3. `pos_5p` - The exact base pair position of where the clipped-ends of the 5' insertion terminus begin, the presumed 
-start of the insertion. This location is 0-based with respect to the reference genome used.
-3. `pos_3p` - The exact base pair position of where the clipped-ends of the 3' insertion terminus begin, the presumed 
-end of the insertion. This location is 0-based with respect to the reference genome used.
-4. `softclip_count_5p` - The number of clipped reads at this site that support the 5' insertion terminus. This is taken 
-directly from the `consensus_softclip_count` of the `find` output file.
-5. `softclip_count_4p` - The number of clipped reads at this site that support the 3' insertion terminus. This is also 
-taken directly from the `consensus_softclip_count` of the `find` output file.
-6.  `total_count_5p` - The total number of reads found at the insertion site for the 5' terminus.
-7. `total_count_3p` - The total number of reads found at the inseriton site for the 3' terminus.
-8. `spanning_count` - The total reads that are found to span the 5' and 3' insertion sites by 10 bp in both directions.
-9. `has_IR` - A boolean True/False indicating whether or not the terminus pair contains inverted repeats at their end, a 
-common feature of many inserted elements.
-10. `IR_length` - The length of the detected inverted repeat.
-11. `IR_5p` - The inverted repeat in the 5' terminus.
-12. `IR_3p` - The inverted repeat in the 3' terminus.
-13. `seq_5p` - The consensus sequence of the 5' terminus.
-14. `seq_3p` - The consensus sequence of the 3' terminus.
-15. `direct_repeat_reference` - The sequence of the direct repeat created, using the reference genome to infer this
+1. `sample` - A user-specified field used to identify the sample, carried over from the FINDFILE.
+2. `pair_id` - An arbitrary identifier used to identify the candidate insertion. This is an important identifier that is used to relate the output of the `pair` command to the output of the various `inferseq` commands.
+3. `contig` - The name of the contig where the pair was identified.
+4. `pos_5p` - The exact base pair position of where the clipped-ends of the 5' insertion terminus begin, the presumed start of the insertion. This location is 0-based with respect to the reference genome used.
+5. `pos_3p` - The exact base pair position of where the clipped-ends of the 3' insertion terminus begin, the presumed end of the insertion. This location is 0-based with respect to the reference genome used.
+6. `softclip_count_5p` - The number of clipped reads at this site that support the 5' insertion terminus. This is taken directly from the `consensus_softclip_count` of the `find` output file.
+7. `softclip_count_3p` - The number of clipped reads at this site that support the 3' insertion terminus. This is also taken directly from the `consensus_softclip_count` of the `find` output file.
+8.  `total_count_5p` - The total number of reads found at the insertion site for the 5' terminus.
+9. `total_count_3p` - The total number of reads found at the inseriton site for the 3' terminus.
+10. `spanning_count` - The total reads that are found to span the 5' and 3' insertion sites by 10 bp in both directions.
+11. `has_IR` - A boolean True/False indicating whether or not the terminus pair contains inverted repeats at their end, a common feature of many inserted elements.
+12. `IR_length` - The length of the detected inverted repeat.
+13. `IR_5p` - The inverted repeat in the 5' terminus.
+14. `IR_3p` - The inverted repeat in the 3' terminus.
+15. `seq_5p` - The consensus sequence of the 5' terminus.
+16. `seq_3p` - The consensus sequence of the 3' terminus.
+17. `direct_repeat_reference` - The sequence of the direct repeat created, using the reference genome to infer this
 direct repeat. 
-16. `direct_repeat_reads_consensus` - The sequence of the direct repeat created, but using information from the reads 
-themselves to determine the a more accurate direct repeat. This can be useful if the direct repeat of the isolate
-actually contains some base pair substitutions that do not exist in the reference genome.
 
-This file will likely have intrinsic value to the user, as they indicate candidate insertions. However, these candidates
-must be further investigated before any final conclusions about their identity can be made. In some cases, for example,
-these may actually represent genomic inversions, not insertions. To infer the identity of these insertions, several
-inference approaches are implemented and described in the following sections.
+This file will likely have intrinsic value to the user, as they indicate candidate insertions. However, these candidates must be further investigated before any final conclusions about their identity can be made. In some cases, for example, these may actually represent genomic inversions, not insertions. To infer the identity of these insertions, several inference approaches are implemented and described in the following sections.
 
 ### `inferseq-reference`
 ![inferseq reference image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/inferseqreference.png)
@@ -312,8 +288,7 @@ This command infers the identity of insertions by aligning the termini of candid
 #### `inferseq-reference`: Input and parameters
 The `inferseq-reference` command takes the output of the `pair` command and a reference genome as input.
 
-While *mgefinder* will automatically index the reference genome if it is not already indexed, we recommend that you index 
-the reference genome beforehand with the command:
+While *mgefinder* will automatically index the reference genome if it is not already indexed, we recommend that you index the reference genome beforehand with the command:
 
     bowtie2-build -o 0 -q INFERSEQ_REFERENCE INFERSEQ_REFERENCE
 
@@ -327,20 +302,17 @@ You can then run the command as
     
 Additional parameters include:
 
-    --min_perc_identity, -minident
-    --max_internal_softclip_prop, -maxclip
-    --max_inferseq_size, -maxsize
-    --min_inferseq_size, -minsize
+    --min_perc_identity, -minident FLOAT
+    --max_internal_softclip_prop, -maxclip FLOAT
+    --max_inferseq_size, -maxsize INTEGER
+    --min_inferseq_size, -minsize INTEGER
     --keep-intermediate/--no-keep-intermediate
-
+    --output_file, -o TEXT
 
 The parameter `min_perc_identity` takes an float between 0 and 1. When aligning candidate insertion termini to the
-reference genome, it will only consider alignments that exceed this percentage identity with the reference. The default
-for this parameter is 0.95. 
+reference genome, it will only consider alignments that exceed this percentage identity with the reference. The default for this parameter is 0.95. 
 
-The parameter `max_internal_softclip_prop` takes an float between 0 and 1. This is an additional candidate insertion
-terminus alignment filter. If the aligned termini are internally clipped by a proportion of their total length that exceeds
-this number, then the alignment is excluded. For example, imagine the alignment:
+The parameter `max_internal_softclip_prop` takes an float between 0 and 1. This is an additional candidate insertion terminus alignment filter. If the aligned termini are internally clipped by a proportion of their total length that exceeds this number, then the alignment is excluded. For example, imagine the alignment:
 
     -------->          <----------
     terminus1            terminus2
@@ -350,74 +322,54 @@ Imagine the vertical bar `|` indicating that one of the alignments is clipped at
     -------->         <---|-------
     terminus1            terminus2
 
-If the proportion of the clipped end of the terminus2 alignment exceeds 0.05 (by default), then this alignment will be
-excluded.
+If the proportion of the clipped end of the terminus2 alignment exceeds 0.05 (by default), then this alignment will be excluded.
 
-The parameter `max_inferseq_size` excludes inferred sequences that are larger than `max_inferseq_size`. The default for
-this parameter is 500 kilobase pairs, but we urge users to be cautious when working with very large insertions, as these
-may be false positives.
+The parameter `max_inferseq_size` excludes inferred sequences that are larger than `max_inferseq_size`. The default for this parameter is 500 kilobase pairs, but we urge users to be cautious when working with very large insertions, as these may be false positives.
 
-The parameter `min_inferseq_size` excludes inferred sequences that are smaller than `min_inferseq_size`. The default for
-this parameter is 1 base pair, but in reality *mgefinder* is not well suited to identify insertions that are smaller than
-the read length of the sequencing library.
+The parameter `min_inferseq_size` excludes inferred sequences that are smaller than `min_inferseq_size`. The default for this parameter is 1 base pair, but in reality *mgefinder* is not well suited to identify insertions that are smaller than the read length of the sequencing library.
 
-The `--keep-intermediate/--no-keep-intermediate` will determine whether or not the intermediate alignment file will
-be deleted or kept, which can be useful for debugging purposes.
+The `--keep-intermediate/--no-keep-intermediate` will determine whether or not the intermediate alignment file will be deleted or kept, which can be useful for debugging purposes.
 
 #### `inferseq-reference`: Description of implementation
-A schematic of how this step is implemented is shown above, but more details are given here. First, if the reference
-genome is not already bowtie2 indexed, *mgefinder* will index the genome. Next, it will align the individual termini 
-to the reference genome. It will then filter the alignments according to the `min_perc_identity` parameter, and it will
-also filter alignments that are clipped to on their outer edge. It will then iterate through the sorted alignments and
-pair termini with each other. This approach will actually take the minimum non-overlapping alignment pairs, and ignore
-all other combinations of alignments, as described in the schematic below:
+A schematic of how this step is implemented is shown above, but more details are given here. First, if the reference genome is not already bowtie2 indexed, *mgefinder* will index the genome. Next, it will align the individual termini to the reference genome. It will then filter the alignments according to the `min_perc_identity` parameter, and it will also filter alignments that are clipped to on their outer edge. It will then iterate through the sorted alignments and pair termini with each other. This approach will actually take the minimum non-overlapping alignment pairs, and ignore all other combinations of alignments, as described in the schematic below:
 
 ![min_overlap image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/minimum_nonoverlapping_windows.png)
 
 Next, candidate pairs will be filtered according to the `max_internal_softclip_prop` parameter, and the 
-inferred sequence size filters (`max_inferseq_size` and `min_inferseq_size`). Finally using the sum of the alignment
-scores of both termini in each pair, we filter out all pairs that do not have the maximum alignment score. This leaves
-us with a set of final inferred sequences of equal quality.
+inferred sequence size filters (`max_inferseq_size` and `min_inferseq_size`). Finally using the sum of the alignment scores of both termini in each pair, we filter out all pairs that do not have the maximum alignment score. This leaves us with a set of final inferred sequences of equal quality.
 
 #### `inferseq-reference`: Output file format
-By default, `inferseq-reference` will write to a file named `mgefinder.inferseq_reference.tsv` (The name can be changed 
-with the `--output_file` parameter). The columns of this file are described as follows:
+By default, `inferseq-reference` will write to a file named `mgefinder.inferseq_reference.tsv` (The name can be changed with the `--output_file` parameter). The columns of this file are described as follows:
 
-1. `pair_id` - An identifier used to map the inferred sequence in this file to the candidate insertion pairs described
+1. `sample` - A user-specified field used to identify the sample, carried over from the PAIRSFILE.
+2. `pair_id` - An identifier used to map the inferred sequence in this file to the candidate insertion pairs described
 in the `pair` file. That is, all lines in the `mgefinder.inferseq_reference.tsv` with the value `20` in the 
 `pair_id` column represent an inferred sequence identified by the `inferseq_reference` command that corresponds to the
 candidate insertion pair identified in the `pair` file that is labeled with `20` in the `pair_id` column.
-2. `method` - The method used to infer the sequence, which will always be `inferred_reference` when running the 
+3. `method` - The method used to infer the sequence, which will always be `inferred_reference` when running the 
 `inferseq-reference` command.
-3. `loc` - The location of the inferred sequence as it was found in the reference genome. This is in the format
+4. `loc` - The location of the inferred sequence as it was found in the reference genome. This is in the format
 `CONTIG:START-END` where `CONTIG` is the contig where the inferred sequence was located, `START` is the base pair
 start of the inferred sequence, and `END` is the base pair end of the inferred sequence.
-4. `inferred_seq_length` - The length of the inferred sequence.
-5. `inferred_seq` - The identity of the inferred sequence in full.
+5. `inferred_seq_length` - The length of the inferred sequence.
+6. `inferred_seq` - The identity of the inferred sequence in full.
 
 This file is of value to the user, as it infers the full identity of the candidate insertions by referring to a
 reference genome. In certain situations this may be sufficient, such as when the sequenced isolate differs only
-slightly from the reference genome (like in a resequencing experiment). But if the inserted element may not exist in
-an available reference genome, alternative inference approaches may be of interest (see below).
+slightly from the reference genome (like in a resequencing experiment). But if the inserted element may not exist in an available reference genome, alternative inference approaches may be of interest (see below).
 
-It should also be noted that the reference genome used here does not necessarily have to be the reference genome that
-the sequencing reads were aligned to.
+It should also be noted that the reference genome used here does not necessarily have to be the reference genome that the sequencing reads were aligned to.
 
 ### `inferseq-assembly`
 ![inferseq assembly image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/inferseqassembly.png)
 
-This command infers the identity of insertions by aligning the termini of candidate pairs to a sequence assembly of the
-isolate of interest. We recommend using [SPAdes](http://cab.spbu.ru/software/spades/)  to assemble the genome of the 
-isolate of interest.
+This command infers the identity of insertions by aligning the termini of candidate pairs to a sequence assembly of the isolate of interest. We recommend using [SPAdes](http://cab.spbu.ru/software/spades/)  to assemble the genome of the isolate of interest.
 
 #### `inferseq-assembly`: Input and parameters
 The `inferseq-assembly` command takes as input the output of the `pair` command, the BAM file of the sequencing 
-reads aligned to the reference genome, an assembly file in FASTA format of the sequencing reads derived from the isolate 
-of interest, and the reference genome used when initially aligning the isolates reads. In this step, it is imperative
-that the sequence assembly comes from the isolate of interest.
+reads aligned to the reference genome, an assembly file in FASTA format of the sequencing reads derived from the isolate of interest, and the reference genome used when initially aligning the isolates reads. In this step, it is imperative that the sequence assembly comes from the isolate of interest.
 
-While mgefinder will automatically index the sequence assembly if it is not already indexed, we recommend that you index 
-the assembly beforehand with the command: 
+While mgefinder will automatically index the sequence assembly if it is not already indexed, we recommend that you index the assembly beforehand with the command: 
 
     bowtie2-build -o 0 -q INFERSEQ_ASSEMBLY INFERSEQ_ASSEMBLY
 
@@ -427,46 +379,30 @@ You can then run the command as
     
 Additional parameters include:
 
-    --min_perc_identity, -minident
-    --max_internal_softclip_prop, -maxclip
-    --max_inferseq_size, -maxsize
-    --min_inferseq_size, -minsize
+    --min_perc_identity, -minident FLOAT
+    --max_internal_softclip_prop, -maxclip FLOAT
+    --max_inferseq_size, -maxsize INTEGER
+    --min_inferseq_size, -minsize INTEGER
     --keep-intermediate/--no-keep-intermediate
-
+    --output_file, -o TEXT
 
 These additional parameters are identical in function to the parameters described in the 
 "`inferseq-reference`: Input and parameters" section above. Please refer to this section for more details. 
 
 #### `inferseq-assembly`: Description of implementation
-Details about how this step is implemented are shown in Figures a and b above. The sequence of steps is very similar to
-those described in the "`inferseq-reference`: Description of implementation" section above, with important differences. 
-Two alignments to the assembly are performed. In the first step, 25 base pairs of reference genome are appended to the 
-beginning of the termini before alignment (See Figure a above). This allows us to determine if the insertion has 
-assembled within the expected sequence context, which gives us greater confidence that it the inferred identity of the 
-insertion is of high quality. Then the termini are aligned without the appended context sequence to infer the identity of
-the insertion. Both of these types of inferred sequences are then reported in the output file.
+Details about how this step is implemented are shown in Figures a and b above. The sequence of steps is very similar to those described in the "`inferseq-reference`: Description of implementation" section above, with important differences. Two alignments to the assembly are performed. In the first step, 25 base pairs of reference genome are appended to the beginning of the termini before alignment (See Figure a above). This allows us to determine if the insertion has assembled within the expected sequence context, which gives us greater confidence that the inferred identity of the insertion is of high quality. Then the termini are aligned without the appended context sequence to infer the identity of the insertion. Both of these types of inferred sequences are then reported in the output file.
 
 #### `inferseq-assembly`: Output file format
-By default, `inferseq-assembly` will write to a file named `mgefinder.inferseq_assembly.tsv` (The name can be changed 
-with the `--output_file` parameter). The columns of this file are the same as those found in the
+By default, `inferseq-assembly` will write to a file named `mgefinder.inferseq_assembly.tsv` (The name can be changed with the `--output_file` parameter). The columns of this file are the same as those found in the
 "`inferseq-reference`: Output file format" section above, but with the following differences:
 
-2. `method` - The method used to infer the sequence. With the `inferseq-assembly` command, this will be one of three
-different values: 1) `inferred_assembly_with_full_context`, meaning that the inserted was inferred from the sequence
-assembly with the 25 base pairs of context sequence appended on both sides, the highest quality inferred sequence. 2)
-`inferred_assembly_with_half_context` means that the sequence was inferred in context, but one side of the inserted
-element was found at the end of a contig, meaning that the sequence context of one side is still ambiguous. 3) 
-`inferred_assembly_without_context` indicates the the sequence was inferred from the assembly, but without the
-additional sequence context. This is common when the inserted sequence is a large repeated element and it cannot be
-properly assembled.
+
+2. `method` - The method used to infer the sequence. With the `inferseq-assembly` command, this will be one of three different values: 1) `inferred_assembly_with_full_context`, meaning that the inserted was inferred from the sequence assembly with the 25 base pairs of context sequence appended on both sides, the highest quality inferred sequence. 2) `inferred_assembly_with_half_context` means that the sequence was inferred in context, but one side of the inserted element was found at the end of a contig, meaning that the sequence context of one side is still ambiguous. 3) `inferred_assembly_without_context` indicates the the sequence was inferred from the assembly, but without the additional sequence context. This is common when the inserted sequence is a large repeated element and it cannot be properly assembled.
 3. `loc` - The location of the inferred sequence as it was found in the sequence assembly. This is in the format
 `CONTIG:START-END` where `CONTIG` is the contig where the inferred sequence was located, `START` is the base pair
 start of the inferred sequence, and `END` is the base pair end of the inferred sequence.
 
-This file is of value to the user, as it infers the full identity of the candidate insertions by referring to sequence
-assembly. This is of value when the sequenced isolate and the reference genome used are assumed to be quite different
-from each other. It is limited, however, by the quality of the genome assembly. Large mobile genetic elements that 
-cannot be properly assembled will be missed.
+This file is of value to the user, as it infers the full identity of the candidate insertions by referring to sequence assembly. This is of value when the sequenced isolate and the reference genome used are assumed to be quite different from each other. It is limited, however, by the quality of the genome assembly. Large mobile genetic elements that cannot be properly assembled will be missed.
 
 ### `inferseq-overlap`
 In certain situations, the identity of the inserted sequence can be inferred by attempting to overlap the termini.
@@ -489,48 +425,44 @@ You can run the command as
     
 Additional parameters include:
 
-    --min_overlap_score, -minscore
-    --min_overlap_perc_identity, -minopi
+    --min_overlap_score, -minscore INTEGER
+    --min_overlap_perc_identity, -minopi FLOAT
+    --minsize, -min_inferseq_size FLOAT
+    --output_file, -o TEXT
 
 The parameter `min_overlap_score` determines the minimum alignment score necessary for two termini to be merged. 
 Matched positions increase the score by 1, and mismatch positions decrease the score by 1. 
 
 The parameter `min_overlap_perc_identity` is the minimum sequence identity between the overlapping portion of the two termini that is required for them to merge.
 
+The parameter `min_inferseq_size` is the minimum overlapped consensus sequence size that will be kept in the final output, by default the parameter is 30, and anything smaller than this size will be excluded from the results.
+
 #### `inferseq-overlap`: Description of implementation
 The merging procedure taken here is quite simple. Termini are scanned across each other one base pair at a time.
-The overlapping portions are checked for matching base pairs, with matches increasing the overlap score by one, and 
-mismatches decreasing the score by one. The parameters `min_overlap_score` and `min_overlap_perc_identity` are used to determine if the termini are merged into a single sequence.
+The overlapping portions are checked for matching base pairs, with matches increasing the overlap score by one, and mismatches decreasing the score by one. The parameters `min_overlap_score` and `min_overlap_perc_identity` are used to determine if the termini are merged into a single sequence.
 
 
 #### `inferseq-overlap`: Output file format
-By default, `inferseq-overlap` will write to a file named `mgefinder.inferseq_overlap.tsv` (The name can be changed 
-with the `--output_file` parameter). The columns of this file are the same as those found in the
+By default, `inferseq-overlap` will write to a file named `mgefinder.inferseq_overlap.tsv` (The name can be changed  with the `--output_file` parameter). The columns of this file are the same as those found in the
 "`inferseq-reference`: Output file format" section above, but with the following differences:
 
 2. `method` - The method used to infer the sequence which will always be `inferrred_overlap` when using the 
 `inferseq-overlap` command.
-3. `loc` - The portions of terminus1 and terminus2 that are kept to form the final merged sequence. This is in the form
-`seq_5p:START_5p-END_5p;seq_3p:START_3p-END_3p`.
+3. `loc` - The portions of terminus1 and terminus2 that are kept to form the final merged sequence. This is in the form `seq_5p:START_5p-END_5p;seq_3p:START_3p-END_3p`.
 
-This is valuable to the user primarily for filtering out insertions that are smaller in size, as this step is 
-fundamentally limited by the read length of the library. *Mustache* is not well-suited to identify smaller
-insertions, and this step can be used to filter out these small insertions so they do not interfere with downstream
-analyses.
+This is valuable to the user primarily for filtering out insertions that are smaller in size, as this step is fundamentally limited by the read length of the library. *Mustache* is not well-suited to identify smaller insertions, and this step can be used to filter out these small insertions so they do not interfere with downstream analyses.
 
 ### `inferseq-database`
 ![inferseq database image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/inferseqdatabase.png)
 
 This command infers the identity of insertions by aligning the termini of candidate pairs to a database of query
-sequences. Ideally, this database is filtered to remove redundant sequences, which may dramatically reduce the amount
-of time required to run this step.
+sequences. Ideally, this database is filtered to remove redundant sequences, which may dramatically reduce the amount of time required to run this step.
 
 #### `inferseq-database`: Input and parameters
 The `inferseq-database` command takes as input the output of the `pair` command, and a FASTA file of the query
 sequences of interest.
 
-While mgefinder will automatically index the query sequence database if it is not already indexed, we recommend that you
-index the database beforehand with the command: 
+While mgefinder will automatically index the query sequence database if it is not already indexed, we recommend that you index the database beforehand with the command: 
 
     bowtie2-build -o 0 -q INFERSEQ_DATABASE INFERSEQ_DATABASE
 
@@ -540,11 +472,11 @@ You can then run the command as:
     
 Additional parameters include:
 
-    --min_perc_identity, -minident
-    --max_internal_softclip_prop, -maxclip
-    --max_edge_distance, -maxedgedist
+    --min_perc_identity, -minident FLOAT
+    --max_internal_softclip_prop, -maxclip FLOAT
+    --max_edge_distance, -maxedgedist INTEGER
     --keep-intermediate / --no-keep-intermediate
-  
+    --output_file, -o TEXT
 
 The parameter `min_perc_identity` takes an float between 0 and 1. When aligning candidate insertion termini to the
 query sequence database, it will only consider alignments that exceed this percentage identity with the reference. 
@@ -555,19 +487,13 @@ The parameter `max_internal_softclip_prop` takes an float between 0 and 1. This 
 
 The parameter `max_edge_distance` takes an integer. This determines how close the aligned termini must be to the edge of the sequence in order to keep the alignments (See Figure d above). The default for this parameter is 10.
 
-The `--keep-intermediate/--no-keep-intermediate` will determine whether or not the intermediate alignment file will
-be deleted or kept, which can be useful for debugging purposes.
+The `--keep-intermediate/--no-keep-intermediate` will determine whether or not the intermediate alignment file will be deleted or kept, which can be useful for debugging purposes.
 
 #### `inferseq-database`: Description of implementation
-This sequence inference approach assumes that the inserted sequences of interest exist within the query database itself.
-It aligns terminus pairs to this database, and determines whether or not they align to a given a sequence. Aligned termini
-that do not meet the `min_perc_identity` cutoff are removed, and only inferred sequences where both terminus pairs align
-to the edge of the sequence of interest are kept, where the aligned termini are allowed to be within `max_edge_distance`
-base pairs of the end of the query sequence.
+This sequence inference approach assumes that the inserted sequences of interest exist within the query database itself. It aligns terminus pairs to this database, and determines whether or not they align to a given a sequence. Aligned termini that do not meet the `min_perc_identity` cutoff are removed, and only inferred sequences where both terminus pairs align to the edge of the sequence of interest are kept, where the aligned termini are allowed to be within `max_edge_distance` base pairs of the end of the query sequence.
 
 #### `inferseq-database`: Output file format
-By default, `inferseq-database` will write to a file named `mgefinder.inferseq_database.tsv` (The name can be changed 
-with the `--output_file` parameter). The columns of this file are the same as those found in the
+By default, `inferseq-database` will write to a file named `mgefinder.inferseq_database.tsv` (The name can be changed with the `--output_file` parameter). The columns of this file are the same as those found in the
 "`inferseq-reference`: Output file format" section above, but with the following differences:
 
 2. `method` - The method used to infer the sequence which will always be `inferrred_daatabase` when using the 
@@ -575,10 +501,7 @@ with the `--output_file` parameter). The columns of this file are the same as th
 
 All sequences in the database that are matched equal matches for a given terminus pair will be returned.
 
-This is a valuable approach to taken when information about the inserted elements is already known beforehand. This
-database can include several insertion sequences that are relevant to the species under study, for example. It is 
-quite sensitive, provided that read coverage is high enough (we recommend above 40x) and the inserted sequence of
-interest exists in the query database.
+This is a valuable approach to taken when information about the inserted elements is already known beforehand. This database can include several insertion sequences that are relevant to the species under study, for example. It is quite sensitive, provided that read coverage is high enough (we recommend above 40x) and the inserted sequence of interest exists in the query database.
 
 ## Additional/ Experimental *mgefinder* Commands
 ### `formatbam`
@@ -588,8 +511,7 @@ command). We recommend that all SAM/BAM files are processed using this command p
 computationally feasible.
 
 #### `formatbam`: Input and parameters
-This command requires only the alignment file SAM/BAM of interest. This is a file thatyou wish to analyze using the
-`find` command in *mgefinder*. You can run this command as follows:
+This command requires only the alignment file SAM/BAM of interest. This is a file thatyou wish to analyze using the `find` command in *mgefinder*. You can run this command as follows:
 
     mgefinder formatbam IN_SAM OUT_BAM
     
@@ -599,9 +521,7 @@ Additional parameters include `--single-end`, which is used when the file is a s
 `--keep-tmp-files` which will keep intermediate files without rather than deleting them.
     
 #### `formatbam`: Description of implementation
-This command first removes secondary alignments from the alignment file. It then formats the file for use by *mgefinder*,
-in particular it stores information about each reads mate so that it is immediately accessible, a step that is 
-necessary when using the experimental `extendpairs` command. It will then sort and index the BAM files.
+This command first removes secondary alignments from the alignment file. It then formats the file for use by *mgefinder*, in particular it stores information about each reads mate so that it is immediately accessible, a step that is necessary when using the experimental `extendpairs` command. It will then sort and index the BAM files.
 
 #### `formatbam`: Output file format
 
@@ -609,10 +529,7 @@ The output of this command is just a BAM file that is ready to be analyzed by *m
 
 ### `recall`
 The `recall` command is used to collect information about potential insertion sites from a BAM file. For example,
-if you have many insertion sites of interest, you may want to determine if these sites were actually deleted in the
-reference genome of some of the isolates. This can be useful when comparing isolates to each other. This command was
-used in our own GWAS of antibiotic resistance in *E. coli* to determine if some of the insertion sites were deleted in 
-some of the isolates. This can allow you to then filter out these unreliable insertion sites.
+if you have many insertion sites of interest, you may want to determine if these sites were actually deleted in the reference genome of some of the isolates. This can be useful when comparing isolates to each other. This command was used in our own GWAS of antibiotic resistance in *E. coli* to determine if some of the insertion sites were deleted in some of the isolates. This can allow you to then filter out these unreliable insertion sites.
 
 #### `recall`: Input and parameters
 The `recall` command takes as input the output of the `pair` command, and the original `BAM` file of the reads
@@ -634,8 +551,7 @@ By default `min_alignment_quality` is 20 and `min_alignment_inner_length` is 21.
 #### `recall`: Description of implementation
 
 Recall works very similarly to the find algorithm, but it does not attempt to reconstruct consensus termini.
-It's only goal is to gather read information about the sites present in the `PAIRSFILE`. This can then be used in other
-analyses.
+It's only goal is to gather read information about the sites present in the `PAIRSFILE`. This can then be used in other analyses.
 
 #### `recall`: Output file format
 The output format is quite similar to the output of the `find` command. Each row is a specific site (note that
