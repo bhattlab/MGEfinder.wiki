@@ -76,6 +76,8 @@ performed using the commands:
     bwa index efae_GCF_900639545.fna
     bwa mem efae_GCF_900639545.fna ERR1036032.nodup_R1_val_1.fq.gz ERR1036032.nodup_R2_val_2.fq.gz > ERR1036032.efae_GCF_900639545.sam
 
+**YOU MUST USE BWA FOR YOUR ALIGNMENTS.** We have found that bowtie2 is not compatible with this analysis.
+
 There is a built-in command in *mgefinder*, called `mgefinder formatbam` which takes this SAM file and prepares it for 
 analysis by *mgefinder*:
 
