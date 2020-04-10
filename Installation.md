@@ -30,7 +30,7 @@ Now you should be able to use `mgefinder`. Test it by executing
 
 Try going through the [tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tutorial) to learn how to use *mgefinder*
 
-## Installation Method 2: *MGEfinder* Singularity Container - WILL NOT BE MOST UP-TO-DATE VERSION OF MGEFINDER
+## Installation Method 2: *MGEfinder* Singularity Container
 Singularity containers are like docker containers but they work better in high-performance computing (HPC) environments. A singularity container running *MGEfinder* can be downloaded directly and run as follows:
 
 ### 1) Install singularity
