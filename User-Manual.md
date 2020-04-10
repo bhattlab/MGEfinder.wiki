@@ -122,8 +122,8 @@ And the Snakefile and config.yml files will be copied to the current directory.
 This command finds insertion sites and reconstructs the termini of inserted sequence.
 
 #### `find`: Input and parameters
-The `find` command takes a BAM file as input. A local alignment algorithm, such as 
-[BWA MEM](http://bio-bwa.sourceforge.net/) should be used to generate this BAM file.
+The `find` command takes a BAM file as input. **YOU MUST USE 
+[BWA MEM](http://bio-bwa.sourceforge.net/) TO GENERATE THIS BAM FILE.** We have found that other aligners, such as bowtie2, are not compatible with *MGEfinder*.
 
 You can run the command as
 
