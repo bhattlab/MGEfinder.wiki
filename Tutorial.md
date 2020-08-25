@@ -121,7 +121,7 @@ Be sure to keep the file naming consistent with what is shown above, including d
 
 This working directory can be analyzed using a single command:
 
-    mgefinder workflow test_workdir/
+    mgefinder workflow denovo test_workdir/
     
 This will begin running a snakemake workflow that will execute all steps in the *MGEfinder* pipeline on the
 contents of the working directory.
@@ -130,7 +130,7 @@ We tested this workflow on a Google Cloud Virtual machine with 4 vCPUs and 26 GB
 workflow` uses one core, which takes 7 min 37 seconds to analyze these 10 isolates. The number of
 cores can be increased:
 
-    mgefinder workflow --cores 4 test_workdir/
+    mgefinder workflow denovo --cores 4 test_workdir/
 
 Which takes 3 min 3 seconds on the same machine. Certain steps can be done in parallel, but there are bottlenecks.
 If you have hundreds of isolates and available memory, we recommend increasing the memory using `--memory` from
