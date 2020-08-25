@@ -1,4 +1,5 @@
 ## [Home](https://github.com/bhattlab/MGEfinder/wiki)
+* [IMPORTANT UPDATES](https://github.com/bhattlab/MGEfinder/wiki#important-updates)
 ## [How it works](https://github.com/bhattlab/MGEfinder/wiki/How-it-works)
 * [Limitations](https://github.com/bhattlab/MGEfinder/wiki/How-it-works#Limitations)
 ## [Installation](https://github.com/bhattlab/MGEfinder/wiki/installation)
