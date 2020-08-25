@@ -31,7 +31,17 @@ Be sure to keep the file naming consistent with what is shown above, including d
 
 The command can be run as:
 
-    mgefinder workflow WORKDIR
+    mgefinder workflow denovo WORKDIR
+
+to run the *de novo* discovery workflow, or:
+
+    mgefinder workflow database WORKDIR
+
+To run it in database-only mode, when assemblies of the isolates are not available or you want to focus on just a few elements of interest.
+
+You can also run it with a custom snakefile and configfile using:
+
+    mgefinder workflow custom WORKDIR
 
 Additional parameters include:
 
@@ -42,10 +52,11 @@ Additional parameters include:
     --unlock / --no-unlock
     --rerun-incomplete / --no-rerun-incomplete
     --keep-going / --no-keep-going
+    --sensitive / --original
 
-The parameter `--snakefile` takes a text string specifying the path to the Snakefile that you want to use. A default Snakefile is provided that should work for most use cases.
+The parameter `--snakefile` takes a text string specifying the path to the Snakefile that you want to use. This is only available when running `mgefinder workflow custom`.
 
-The parameter `--configfile` takes a text string specifying the path to the config file that you want to use. A default configfile is provided that should work for most use cases.
+The parameter `--configfile` takes a text string specifying the path to the config file that you want to use. This is only available when running `mgefinder workflow custom`.
 
 The parameter `--cores` takes an integer and specifies the number of available cores for parallelizing those commands that can be parallelized. The default is 1. We recommend using as many cores as you have available.
 
@@ -56,6 +67,8 @@ The parameter `--unlock` works the same way as the `--unlock` parameter provided
 The parameter `--rerun-incomplete` works the same as the Snakemake parameter. When this is selected, the rules used to generate files that are found to be incomplete will be rerun to produce complete files. This is off by default.
 
 The parameter `--keep-going` works the same as the Snakemake parameter. When this is selected, parallel jobs will continue as far as they can even if one of them fails. This is off by default.
+
+The parameter `--sensitive / --original` works is used to indicate the config file that is used when running the workflow. In `--sensitive` mode, parameters are adjusted to make it easier to detect insertions that cause direct repeats that reach up to 50 bp in length. This will most likely result in false positives, and it could actually slightly reduce sensitivity for elements with small direct repeats. In `--original` mode, the workflow runs with the original settings as they were specified and validated in the original study.
 
 #### `workflow`: Description of implementation
 This command works by executing a snakemake workflow using the provided workflow directory. This includes calling several other mgefinder commands in succession to produce a complete analysis. To understand individual steps in the workflow, read their respective descriptions in this manual.
@@ -108,13 +121,13 @@ The files `04.makefasta.<genome>.all_seqs.fna` and `04.makefasta.<genome>.repr_s
 files of all identified elements found in the `genotype` and `summarize` files. The `04.makefasta.<genome>.all_seqs.fna` includes all unique sequences identified (even if they differ by a single base pair), and `04.makefasta.<genome>.repr_seqs.fna` includes the representative sequence for each element cluster.
 
 ### `getworkflow`
-This is a very simple command provided for convenience. It just copies the default Snakefile and config file for the workflow command to the current working directory. These files can then be edited as the user wishes, and then they can be used with the `workflow` command and the `--snakefile` and `--configfile` parameters. For example, if you want to run the *mgefinder workflow* command but use different parameters for individual rules, you can edit the config.yml file provided with the `getworkflow` command.
+This is a very simple command provided for convenience. It just copies the default Snakefiles and config files for the `workflow` commands to the current working directory. These files can then be edited as the user wishes, and then they can be used with the `mgefinder workflow custom` command and the `--snakefile` and `--configfile` parameters. For example, if you want to run the *mgefinder workflow custom* command but use different parameters for individual rules, you can edit the configfiles provided with the `getworkflow` command.
 
 To execute the command, simply type
 
     mgefinder getworkflow
 
-And the Snakefile and config.yml files will be copied to the current directory.
+And the Snakefiles and config files will be copied to the current directory.
 
 ### `find`
 ![find image](https://github.com/bhattlab/MGEfinder/blob/master/docs/img/findflanks.png)
