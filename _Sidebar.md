@@ -2,6 +2,6 @@
 ## [How it works](https://github.com/bhattlab/MGEfinder/wiki/How-it-works)
 * [Limitations](https://github.com/bhattlab/MGEfinder/wiki/How-it-works#Limitations)
 ## [Installation](https://github.com/bhattlab/MGEfinder/wiki/installation)
-* [Installation Method 1: Installing MGEfinder from conda environment file](https://github.com/bhattlab/MGEfinder/wiki/Installation/installation-method-1-installing-mgefinder-from-conda-environment-file)
+* [Installation Method 1: Installing MGEfinder from conda environment file](https://github.com/bhattlab/MGEfinder/wiki/Installation#installation-method-1-installing-mgefinder-from-conda-environment-file)
 ## [Tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tutorial)
 ## [User Manual](https://github.com/bhattlab/MGEfinder/wiki/User-Manual)
