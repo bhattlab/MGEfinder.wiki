@@ -10,7 +10,7 @@ The test dataset includes about 2.4 GB of compressed data. It can be downloaded 
 
 
 This will result in a new "working directory" with the test data inside called `test_workdir`. The complete *MGEfinder* workflow 
-several includes different steps that can be run using their individual commands. But all of these steps have been combined into 
+includes several different steps that can be run using their individual commands. But all of these steps have been combined into 
 a single command called `workflow`, which can be run on a properly formatted working directory.
 
 
