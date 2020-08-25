@@ -202,6 +202,31 @@ elements, you can upload the `04.makefasta.efae_GCF_900639545.repr_seqs.fna` fil
 
 Please refer to the [manuscript](https://www.cell.com/cell-host-microbe/fulltext/S1931-3128(19)30546-3) for more ideas on how you can analyze your data.
 
+## Database-only mode (when you don't have assemblies)
+We added a feature in MGEfinder v1.0.5 that allows you to run an MGEfinder workflow without isolate assemblies. This means that you no longer need to assemble each isolate if you already know what elements you are looking for. You just need a working directory that includes this file:
+
+    workdir/00.database/database.fna
+
+Meaning that your starting working directory will have this structure:
+
+    workdir/
+        ├── 00.database/
+        │   └── database.fna
+        ├── 00.bam/
+        │   ├── <sample1>.<genome>.bam
+        │   ├── <sample1>.<genome>.bam.bai
+        │   ├── <sample2>.<genome>.bam
+        │   ├── <sample2>.<genome>.bam.bai
+        │   ├── <sample3>.<genome>.bam
+        │   └── <sample3>.<genome>.bam.bai
+        └── 00.genome/
+            └── <genome>.fna
+
+
+The `00.database/database.fna` file is a FASTA file of the elements that you are searching for. For example, if you just want to look at IS6110 insertions in *M. tuberculosis*, you can place a copy of that IS element in the `00.database/database.fna` file. You can then run the workflow with the command
+
+    mgefinder workflow database --cores 4 workdir
+
 ## Other considerations
 We hope we have made the limitations of this approach clear, and we urge you to carefully consider these limitations when analyzing your own data.
 
