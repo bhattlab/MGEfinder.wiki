@@ -121,7 +121,7 @@ The files `04.makefasta.<genome>.all_seqs.fna` and `04.makefasta.<genome>.repr_s
 files of all identified elements found in the `genotype` and `summarize` files. The `04.makefasta.<genome>.all_seqs.fna` includes all unique sequences identified (even if they differ by a single base pair), and `04.makefasta.<genome>.repr_seqs.fna` includes the representative sequence for each element cluster.
 
 ### `getworkflow`
-This is a very simple command provided for convenience. It just copies the default Snakefiles and config files for the `workflow` commands to the current working directory. These files can then be edited as the user wishes, and then they can be used with the `mgefinder workflow custom` command and the `--snakefile` and `--configfile` parameters. For example, if you want to run the *mgefinder workflow custom* command but use different parameters for individual rules, you can edit the configfiles provided with the `getworkflow` command.
+This is a very simple command provided for convenience. It just copies the default Snakefiles and config files for the `workflow` commands to the current working directory. These files can then be edited as the user wishes, and then they can be used with the `mgefinder workflow custom` command and the `--snakefile` and `--configfile` parameters. For example, if you want to run the `mgefinder workflow custom` command but use different parameters for individual rules, you can edit the configfiles provided with the `getworkflow` command.
 
 To execute the command, simply type
 
