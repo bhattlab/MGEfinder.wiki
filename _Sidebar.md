@@ -15,6 +15,7 @@
 * [Generating the test dataset](https://github.com/bhattlab/MGEfinder/wiki/Tutorial#generating-the-test-dataset)
 * [Analyzing the test dataset using mgefinder workflow](https://github.com/bhattlab/MGEfinder/wiki/Tutorial#analyzing-the-test-dataset-using-mgefinder-workflow)
 * [Next steps](https://github.com/bhattlab/MGEfinder/wiki/Tutorial#next-steps)
+* [Database-only mode (when you don't have assemblies)](https://github.com/bhattlab/MGEfinder/wiki/Tutorial#database-only-mode-when-you-dont-have-assemblies)
 * [Other considerations](https://github.com/bhattlab/MGEfinder/wiki/Tutorial#other-considerations)
 ## [User Manual](https://github.com/bhattlab/MGEfinder/wiki/User-Manual)
 * [MGEfinder commands](https://github.com/bhattlab/MGEfinder/wiki/User-Manual#mgefinder-commands)
