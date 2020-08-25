@@ -1,5 +1,6 @@
 # [Home](https://github.com/bhattlab/MGEfinder/wiki)
 # [How it works](https://github.com/bhattlab/MGEfinder/wiki/How-it-works)
+* [Limitations](https://github.com/bhattlab/MGEfinder/wiki/How-it-works#Limitations)
 # [Installation](https://github.com/bhattlab/MGEfinder/wiki/Installation)
 # [Tutorial](https://github.com/bhattlab/MGEfinder/wiki/Tutorial)
 # [User Manual](https://github.com/bhattlab/MGEfinder/wiki/User-Manual)
