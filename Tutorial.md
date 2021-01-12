@@ -4,7 +4,7 @@ In our own analysis, we found that *E. faecium* isolates had especially high num
 ## Downloading the test dataset
 The test dataset includes about 2.4 GB of compressed data. It can be downloaded using the following commands:
 
-    wget https://mdurrant.s3-us-west-1.amazonaws.com/mgefinder/test_workdir.tar.gz
+    wget https://storage.googleapis.com/mdurrant-bucket/MGEFINDER/downloads/test_workdir.tar.gz
     tar -zxvf test_workdir.tar.gz
     rm test_workdir.tar.gz
 
