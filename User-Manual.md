@@ -90,7 +90,7 @@ may be of value to the user, depending on the use case.
 
 Most of the files of value can be found in the `03.results` directory. They will be named according to the following format:
 
-    workdir/
+    03.results/
         └── <genome>/
             ├── 01.clusterseq.<genome>.tsv
             ├── 02.genotype.<genome>.tsv
